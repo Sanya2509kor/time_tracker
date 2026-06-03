@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">{{ title }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if user_form %}
+                        <h5>Данные для входа</h5>
+                        <hr>
+                        {% for field in user_form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="alert alert-danger mt-1">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                        
+                        <h5>Личные данные</h5>
+                        <hr>
+                        {% for field in employee_form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="alert alert-danger mt-1">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% if is_edit %}{% url 'employee_detail' employee.pk %}{% else %}{% url 'employee_list' %}{% endif %}" class="btn btn-secondary">Отмена</a>
+                            <button type="submit" class="btn btn-primary">Сохранить</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        {% if rate_history %}
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">История изменения ставок</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Ставка</th>
+                                    <th>Кто изменил</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rate in rate_history %}
+                                <tr>
+                                    <td>{{ rate.date|date:"d.m.Y" }}</a>
+                                    <td><strong>{{ rate.hourly_rate }} ₽/час</strong></a>
+                                    <td>{{ rate.changed_by.employee.get_full_name|default:"-" }}</a>
+                                 </a>
+                                {% endfor %}
+                            </tbody>
+                        </a>
+                    </div>
+                    <div class="alert alert-warning mt-3">
+                        <small>
+                            <i class="fas fa-info-circle"></i> 
+                            Смены используют ставку, которая была на момент смены. 
+                            Изменение текущей ставки не влияет на уже закрытые смены.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

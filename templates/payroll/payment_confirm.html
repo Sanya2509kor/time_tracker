@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Подтверждение выплаты{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Подтверждение выплаты</h4>
+                </div>
+                <div class="card-body">
+                    <p>Вы собираетесь выплатить зарплату:</p>
+                    <table class="table table-borderless">
+                        <tr>
+                            <th>Сотрудник:</th>
+                            <td>{{ employee.get_full_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Период:</th>
+                            <td>{{ month }}.{{ year }}</td>
+                        </tr>
+                        <tr>
+                            <th>Начислено:</th>
+                            <td>{{ total_earned }} ₽</td>
+                        </tr>
+                        <tr>
+                            <th>Списано:</th>
+                            <td class="text-danger">{{ total_deductions }} ₽</td>
+                        </tr>
+                        <tr class="table-success">
+                            <th><strong>Итого к выплате:</strong></th>
+                            <td><strong class="text-success">{{ net_paid }} ₽</strong></td>
+                        </tr>
+                    </table>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-secondary">Отмена</a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-money-bill"></i> Подтвердить выплату
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

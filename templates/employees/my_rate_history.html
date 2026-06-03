@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}История моих ставок{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">История изменения ставок</h2>
+    
+    <!-- Текущая ставка -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h5>Текущая ставка</h5>
+                    <h2>{{ current_rate }} ₽/час</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- История ставок -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">История изменения ставок</h5>
+        </div>
+        <div class="card-body">
+            {% if rate_history %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Дата изменения</th>
+                            <th>Ставка</th>
+                            <th>Кто изменил</th>
+                            <th>Дата создания записи</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rate in rate_history %}
+                        <tr>
+                            <td>{{ rate.date|date:"d.m.Y" }}</a>
+                            <td><strong>{{ rate.hourly_rate }} ₽/час</strong></a>
+                            <td>{{ rate.changed_by.employee.get_full_name|default:"Система" }}</a>
+                            <td>{{ rate.created_at|date:"d.m.Y H:i" }}</a>
+                         </a>
+                        {% endfor %}
+                    </tbody>
+                </a>
+            </div>
+            
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Важно:</strong> Ваши смены оплачиваются по ставке, которая была на момент смены. 
+                Изменение текущей ставки не влияет на уже отработанные смены.
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                История изменения ставок пуста
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

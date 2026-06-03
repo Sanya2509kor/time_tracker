@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои смены{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Мои смены</h2>
+    
+    <!-- Фильтры -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Год</label>
+                    <select name="year" class="form-select">
+                        {% for y in years %}
+                        <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Месяц</label>
+                    <select name="month" class="form-select">
+                        <option value="">Все</option>
+                        {% for m, name in months %}
+                        <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Дата от</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Дата до</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+                </div>
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary">Применить фильтр</button>
+                    <a href="{% url 'my_shifts' %}" class="btn btn-secondary">Сбросить</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h5>Всего отработано часов</h5>
+                    <h3>{{ total_hours }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h5>Всего заработано</h5>
+                    <h3>{{ total_earned }} ₽</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Таблица смен -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Список смен</h5>
+        </div>
+        <div class="card-body">
+            {% if shifts %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Начало</th>
+                            <th>Конец</th>
+                            <th>Ставка</th>
+                            <th>Часы</th>
+                            <th>Заработок</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for shift in shifts %}
+                        <tr>
+                            <td>{{ shift.date|date:"d.m.Y" }}</td>
+                            <td>{{ shift.start_time|time:"H:i" }}</td>
+                            <td>{{ shift.end_time|time:"H:i" }}</td>
+                            <td>
+                                {% if shift.hourly_rate_at_time %}
+                                    {{ shift.hourly_rate_at_time|floatformat:2 }} ₽/час
+                                {% else %}
+                                    {{ shift.employee.hourly_rate|floatformat:2 }} ₽/час
+                                {% endif %}
+                            </td>
+                            <td>{{ shift.hours_worked|floatformat:2 }} ч.</td>
+                            <td class="text-success">{{ shift.earnings|floatformat:2 }} ₽</a>
+                         </a>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-secondary">
+                        <tr>
+                            <th colspan="4">Итого:</th>
+                            <th>{{ total_hours }} ч.</th>
+                            <th>{{ total_earned }} ₽</th>
+                         </a>
+                    </tfoot>
+                </a>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                Нет смен за выбранный период
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

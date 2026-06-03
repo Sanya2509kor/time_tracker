@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой кабинет{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Добро пожаловать, {{ employee.get_full_name }}!</h2>
+    
+    <!-- Текущий месяц -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">{{ current_month }} {{ current_year }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3>{{ total_hours }}</h3>
+                                <p class="text-muted">Отработано часов</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3>{{ total_earned }} ₽</h3>
+                                <p class="text-muted">Начислено</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-danger">{{ total_deductions }} ₽</h3>
+                                <p class="text-muted">Списано</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-success">{{ net }} ₽</h3>
+                                <p class="text-muted">К выплате</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Смены за текущий месяц -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Смены за {{ current_month }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Начало</th>
+                                    <th>Конец</th>
+                                    <th>Часы (с округлением)</th>
+                                    <th>Заработок</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for shift in current_month_shifts %}
+                                <tr>
+                                    <td>{{ shift.date|date:"d.m.Y" }}</td>
+                                    <td>{{ shift.start_time|time:"H:i"|default:"-" }}</td>
+                                    <td>{{ shift.end_time|time:"H:i"|default:"-" }}</td>
+                                    <td>
+                                        {% if shift.is_closed %}
+                                            {{ shift.hours_worked }}
+                                        {% else %}
+                                            <span class="badge bg-warning">Открыта</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ shift.earnings|floatformat:2 }} ₽</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">Нет смен за этот месяц</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- История по месяцам -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">История по месяцам</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Месяц</th>
+                                    <th>Отработано часов</th>
+                                    <th>Начислено</th>
+                                    <th>Списано</th>
+                                    <th>Итого</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- В блоке истории по месяцам добавьте ссылку на детали -->
+                                {% for item in history %}
+                                <tr>
+                                    <td>{{ item.month_name }} {{ item.year }}</td>
+                                    <td>{{ item.hours }}</td>
+                                    <td>{{ item.earned }} ₽</td>
+                                    <td class="text-danger">{{ item.deductions }} ₽</td>
+                                    <td><strong>{{ item.net }} ₽</strong></td>
+                                    <td>
+                                        {% if item.paid %}
+                                            <span class="badge bg-success">Выплачено</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Ожидает</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'my_shifts' %}?year={{ item.year }}&month={{ item.month }}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> Детали
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние списания -->
+    <div class="card mt-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">Последние списания</h5>
+        </div>
+        <div class="card-body">
+            {% if recent_deductions %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Тип</th>
+                            <th>Сумма</th>
+                            <th>За какой месяц</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for deduction in recent_deductions %}
+                        <tr>
+                            <td>{{ deduction.created_date|date:"d.m.Y" }}</a>
+                            <td>{{ deduction.get_type_display }}</a>
+                            <td class="text-danger">-{{ deduction.amount }} ₽</a>
+                            <td>{{ deduction.month }}.{{ deduction.year }}</a>
+                        </a>
+                        {% endfor %}
+                    </tbody>
+                </a>
+            </div>
+            <div class="text-center mt-3">
+                <a href="{% url 'my_deductions' %}" class="btn btn-sm btn-outline-danger">
+                    <i class="fas fa-eye"></i> Все списания
+                </a>
+            </div>
+            {% else %}
+            <p class="text-center text-muted mb-0">Нет списаний</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

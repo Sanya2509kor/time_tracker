@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Учет смен{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Учет смен</h2>
+    </div>
+    
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> 
+        <strong>Информация:</strong>
+        <ul class="mb-0 mt-2">
+            <li>Смены можно открывать только на сегодняшний день</li>
+            <li>При открытии/закрытии смены можно указать время</li>
+            <li>Если смена осталась открытой с прошлого дня, она будет отображаться отдельно</li>
+        </ul>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 200px;">Сотрудник</th>
+                    {% for date_info in dates_info %}
+                    <th class="text-center {% if date_info.is_today %}bg-primary text-white{% else %}bg-warning text-dark{% endif %}" style="min-width: 180px;">
+                        {{ date_info.date|date:"d.m.Y (D)" }}
+                        {% if date_info.is_today %}
+                            <br><small>Сегодня</small>
+                        {% else %}
+                            <br><small>Открытая смена</small>
+                        {% endif %}
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                <tr>
+                    <td>
+                        <strong>{{ employee.get_full_name }}</strong><br>
+                        <small class="text-muted">{{ employee.hourly_rate }} ₽/час</small>
+                     </a>
+                    {% for date_info in dates_info %}
+                        <td class="text-center align-middle">
+                            {% with shift_key=employee.id|stringformat:"s"|add:"_"|add:date_info.date.isoformat %}
+                                {% with shift=shifts_data|get_item:shift_key %}
+                                    {% if shift %}
+                                        <div>
+                                            <span class="badge bg-warning mb-2">Открыта</span><br>
+                                            <small>Начало: {{ shift.start_time|time:"H:i" }}</small><br>
+                                            <button type="button" class="btn btn-danger btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#closeShiftModal" 
+                                                    data-employee-id="{{ employee.id }}" 
+                                                    data-employee-name="{{ employee.get_full_name }}"
+                                                    data-shift-id="{{ shift.id }}"
+                                                    data-date="{{ date_info.date.isoformat }}">
+                                                <i class="fas fa-lock"></i> Закрыть смену
+                                            </button>
+                                        </div>
+                                    {% else %}
+                                        {% if date_info.is_today %}
+                                            <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#openShiftModal" 
+                                                    data-employee-id="{{ employee.id }}" 
+                                                    data-employee-name="{{ employee.get_full_name }}"
+                                                    data-date="{{ date_info.date.isoformat }}">
+                                                <i class="fas fa-play"></i> Открыть смену
+                                            </button>
+                                        {% else %}
+                                            <span class="text-muted">
+                                                <i class="fas fa-check-circle text-success"></i><br>
+                                                <small>Закрыта</small>
+                                            </span>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endwith %}
+                            {% endwith %}
+                         </a>
+                    {% endfor %}
+                 </a>
+                {% endfor %}
+            </tbody>
+        </a>
+    </div>
+</div>
+
+<!-- Модальное окно для открытия смены -->
+<div class="modal fade" id="openShiftModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Открытие смены</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" id="openShiftForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Выберите время начала смены для <strong id="openEmployeeName"></strong></p>
+                    <input type="hidden" name="action" value="open">
+                    <input type="hidden" name="employee_id" id="openEmployeeId">
+                    <input type="hidden" name="date" id="openDate">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Время начала:</label>
+                        <select name="start_time" class="form-select" id="openStartTime">
+                            <option value="now">Текущее время</option>
+                            <option value="custom">Указать другое...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="customTimeDiv" style="display: none;">
+                        <label class="form-label">Укажите время (ЧЧ:ММ):</label>
+                        <input type="time" name="custom_time" class="form-control" step="60">
+                        <small class="text-muted">Введите время, когда сотрудник фактически начал работу</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-success">Открыть смену</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для закрытия смены -->
+<div class="modal fade" id="closeShiftModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Закрытие смены</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" id="closeShiftForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Выберите время окончания смены для <strong id="closeEmployeeName"></strong></p>
+                    <p><small>Начало смены: <strong id="shiftStartTime"></strong></small></p>
+                    <input type="hidden" name="action" value="close">
+                    <input type="hidden" name="employee_id" id="closeEmployeeId">
+                    <input type="hidden" name="shift_id" id="closeShiftId">
+                    <input type="hidden" name="date" id="closeDate">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Время окончания:</label>
+                        <select name="end_time" class="form-select" id="closeEndTime">
+                            <option value="now">Текущее время</option>
+                            <option value="custom">Указать другое...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="customTimeDivClose" style="display: none;">
+                        <label class="form-label">Укажите время (ЧЧ:ММ):</label>
+                        <input type="time" name="custom_time" class="form-control" step="60">
+                        <small class="text-muted">Введите время, когда сотрудник фактически закончил работу</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger">Закрыть смену</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-bordered td, .table-bordered th {
+        border: 1px solid #dee2e6;
+        vertical-align: middle;
+    }
+    .bg-primary {
+        background-color: #0d6efd !important;
+    }
+    .bg-warning {
+        background-color: #ffc107 !important;
+    }
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Модальное окно для открытия смены
+    const openModal = document.getElementById('openShiftModal');
+    if (openModal) {
+        openModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            const employeeId = button.getAttribute('data-employee-id');
+            const employeeName = button.getAttribute('data-employee-name');
+            const date = button.getAttribute('data-date');
+            
+            document.getElementById('openEmployeeId').value = employeeId;
+            document.getElementById('openEmployeeName').textContent = employeeName;
+            document.getElementById('openDate').value = date;
+        });
+    }
+    
+    // Модальное окно для закрытия смены
+    const closeModal = document.getElementById('closeShiftModal');
+    if (closeModal) {
+        closeModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            const employeeId = button.getAttribute('data-employee-id');
+            const employeeName = button.getAttribute('data-employee-name');
+            const shiftId = button.getAttribute('data-shift-id');
+            const date = button.getAttribute('data-date');
+            
+            document.getElementById('closeEmployeeId').value = employeeId;
+            document.getElementById('closeEmployeeName').textContent = employeeName;
+            document.getElementById('closeShiftId').value = shiftId;
+            document.getElementById('closeDate').value = date;
+            
+            // Здесь можно получить время начала смены через AJAX
+            fetch(`/shifts/get-shift-time/${shiftId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('shiftStartTime').textContent = data.start_time;
+                });
+        });
+    }
+    
+    // Показать/скрыть поле для пользовательского времени при открытии
+    const openTimeSelect = document.getElementById('openStartTime');
+    if (openTimeSelect) {
+        openTimeSelect.addEventListener('change', function() {
+            const customTimeDiv = document.getElementById('customTimeDiv');
+            if (this.value === 'custom') {
+                customTimeDiv.style.display = 'block';
+            } else {
+                customTimeDiv.style.display = 'none';
+            }
+        });
+    }
+    
+    // Показать/скрыть поле для пользовательского времени при закрытии
+    const closeTimeSelect = document.getElementById('closeEndTime');
+    if (closeTimeSelect) {
+        closeTimeSelect.addEventListener('change', function() {
+            const customTimeDiv = document.getElementById('customTimeDivClose');
+            if (this.value === 'custom') {
+                customTimeDiv.style.display = 'block';
+            } else {
+                customTimeDiv.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
