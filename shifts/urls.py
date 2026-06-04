@@ -10,4 +10,6 @@ urlpatterns = [
     path('create/', views.shift_create, name='shift_create'),
     path('<int:pk>/edit/', views.shift_edit, name='shift_edit'),
     path('get-shift-time/<int:shift_id>/', views.get_shift_time, name='get_shift_time'),
+    path('end-of-shift-report/', views.end_of_shift_report, name='end_of_shift_report'),
+    path('report-history/', views.report_history, name='report_history'),
 ]

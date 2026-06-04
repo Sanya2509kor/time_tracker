@@ -167,7 +167,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <!-- <div class="col-md-4">
             <div class="card bg-light">
                 <div class="card-body text-center">
                     <h6 class="card-title">Всего смен:</h6>
@@ -175,14 +175,14 @@
                     <small class="text-muted">отработанных смен</small>
                 </div>
             </div>
-        </div>
+        </div> -->
         <div class="col-md-4">
             <div class="card bg-light">
                 <div class="card-body text-center">
                     <h6 class="card-title">Средний заработок:</h6>
                     <h3>
                         {% if unique_employees_count > 0 %}
-                            {{ total_earned|floatformat:0 }}
+                            {{ total_earned_middle|floatformat:0 }}
                         {% else %}
                             0
                         {% endif %} ₽

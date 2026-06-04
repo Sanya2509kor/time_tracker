@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}История отчетов{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-history text-primary me-2"></i>
+            История отчетов конца смены
+        </h2>
+        <a href="{% url 'end_of_shift_report' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Новый отчет
+        </a>
+    </div>
+    
+    <!-- Фильтр по дате -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label">Дата с:</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Дата по:</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-2"></i>Фильтр
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Список отчетов -->
+    {% if reports %}
+    <div class="row g-3">
+        {% for report in reports %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        {{ report.date|date:"d.m.Y" }}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <small class="text-muted">Выручка:</small>
+                        <strong class="text-success">{{ report.revenue|floatformat:2 }} ₽</strong>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">Часы смены:</small>
+                        <strong>{{ report.shift_hours|floatformat:1 }} ч.</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Сотрудников:</small>
+                        <strong>{{ report.data.employees|length }}</strong>
+                    </div>
+                    
+                    {% if report.screenshot %}
+                    <img src="{{ report.screenshot.url }}" alt="Отчет" class="img-fluid rounded mb-2" style="max-height: 150px; width: 100%; object-fit: cover;">
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <button class="btn btn-sm btn-outline-primary w-100" onclick="viewReportDetails({{ report.id }})">
+                        <i class="fas fa-eye me-1"></i>Просмотреть
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle me-2"></i>
+        Нет сохраненных отчетов
+    </div>
+    {% endif %}
+</div>
+
+<!-- Модальное окно для просмотра отчета -->
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Детали отчета</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="reportModalBody">
+                <!-- Данные загружаются через AJAX -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" onclick="printReport()">
+                    <i class="fas fa-print me-2"></i>Печать
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewReportDetails(reportId) {
+    // Здесь можно добавить AJAX запрос для получения деталей отчета
+    // или просто показать скриншот
+    const modal = new bootstrap.Modal(document.getElementById('reportModal'));
+    modal.show();
+}
+
+function printReport() {
+    window.print();
+}
+</script>
+{% endblock %}

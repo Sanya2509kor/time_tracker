@@ -75,3 +75,20 @@ class Shift(models.Model):
         if self.earnings_cached is not None:
             return self.earnings_cached
         return Decimal('0.00')
+
+
+
+
+class ShiftReport(models.Model):
+    date = models.DateField()
+    revenue = models.DecimalField(max_digits=10, decimal_places=2)
+    shift_hours = models.DecimalField(max_digits=5, decimal_places=2)
+    data = models.JSONField()  # Хранит данные отчета
+    screenshot = models.ImageField(upload_to='reports/', blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey('employees.Employee', on_delete=models.CASCADE)
+    
+    class Meta:
+        verbose_name = 'Отчет'
+        verbose_name_plural = 'Отчеты'
+        ordering = ['-date', '-created_at']

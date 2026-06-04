@@ -30,6 +30,13 @@ def my_dashboard(request):
     emp = request.user.employee
     current_month = datetime.now().month
     current_year = datetime.now().year
+
+    # Смены за текущий месяц
+    current_month_shifts = Shift.objects.filter(
+        employee=emp,
+        date__month=current_month,
+        date__year=current_year
+    ).order_by('-date')  # Сортируем по дате от новых к старым
     
     # Текущий месяц
     shifts = Shift.objects.filter(
@@ -128,6 +135,7 @@ def my_dashboard(request):
         'total_deductions': round(total_deductions, 2),
         'net': round(net, 2),
         'history': history,
+        'current_month_shifts': current_month_shifts,
         'recent_shifts': recent_shifts,
         'recent_deductions': recent_deductions,
         'rate_history': rate_history,

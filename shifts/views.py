@@ -103,13 +103,12 @@ def shift_calendar(request):
             if existing_shift:
                 messages.warning(request, f'У {employee.get_full_name()} уже есть открытая смена')
             else:
-                # Получаем время из формы
-                start_time_choice = request.POST.get('start_time')
-                if start_time_choice == 'custom':
-                    custom_time_str = request.POST.get('custom_time')
-                    if custom_time_str:
-                        start_time = datetime.strptime(custom_time_str, '%H:%M').time()
-                    else:
+                # Получаем время из формы - теперь просто берем значение из поля start_time
+                start_time_str = request.POST.get('start_time')
+                if start_time_str:
+                    try:
+                        start_time = datetime.strptime(start_time_str, '%H:%M').time()
+                    except (ValueError, TypeError):
                         start_time = timezone.localtime(timezone.now()).time()
                 else:
                     start_time = timezone.localtime(timezone.now()).time()
@@ -124,13 +123,12 @@ def shift_calendar(request):
         elif action == 'close':
             shift = get_object_or_404(Shift, id=request.POST.get('shift_id'))
             
-            # Получаем время из формы
-            end_time_choice = request.POST.get('end_time')
-            if end_time_choice == 'custom':
-                custom_time_str = request.POST.get('custom_time')
-                if custom_time_str:
-                    end_time = datetime.strptime(custom_time_str, '%H:%M').time()
-                else:
+            # Получаем время из формы - просто берем значение из поля end_time
+            end_time_str = request.POST.get('end_time')
+            if end_time_str:
+                try:
+                    end_time = datetime.strptime(end_time_str, '%H:%M').time()
+                except (ValueError, TypeError):
                     end_time = timezone.localtime(timezone.now()).time()
             else:
                 end_time = timezone.localtime(timezone.now()).time()
@@ -349,7 +347,7 @@ def daily_report(request):
         
         total_hours += hours
         total_earned += earnings
-    
+        
     # Преобразуем в список для шаблона
     daily_data = []
     for emp_data in employees_summary.values():
@@ -366,6 +364,11 @@ def daily_report(request):
     
     # Количество уникальных сотрудников
     unique_employees_count = len(employees_summary)
+
+    if unique_employees_count > 0:
+        total_earned_middle = total_earned / unique_employees_count
+    else:
+        total_earned_middle = 0
     
     # Открытые смены
     open_shifts = Shift.objects.filter(
@@ -382,6 +385,7 @@ def daily_report(request):
         'today': today,
         'total_hours': round(total_hours, 2),
         'total_earned': round(total_earned, 2),
+        'total_earned_middle': round(total_earned_middle, 2),
         'unique_employees_count': unique_employees_count,
     }
     return render(request, 'shifts/daily_report.html', context)
@@ -484,3 +488,303 @@ def get_shift_time(request, shift_id):
     return JsonResponse({
         'start_time': shift.start_time.strftime('%H:%M') if shift.start_time else 'Не указано'
     })
+
+
+@login_required
+@manager_or_admin_required
+def end_of_shift_report(request):
+    """Отчет конца смены с распределением выручки"""
+    
+    today = timezone.localtime(timezone.now()).date()
+    
+    # Проверяем, есть ли открытые смены
+    open_shifts = Shift.objects.filter(is_closed=False)
+    has_open_shifts = open_shifts.exists()
+    
+    # Получаем всех сотрудников с закрытыми сменами за сегодня
+    employees_with_shifts = Employee.objects.filter(
+        shifts__date=today,
+        shifts__is_closed=True
+    ).distinct()
+    
+    if request.method == 'POST':
+        selected_employees = request.POST.getlist('selected_employees')
+        revenue = request.POST.get('revenue')
+        shift_hours = request.POST.get('shift_hours', 12)
+        
+        if not selected_employees:
+            messages.error(request, 'Выберите хотя бы одного сотрудника')
+            return redirect('end_of_shift_report')
+        
+        if not revenue:
+            messages.error(request, 'Введите выручку за день')
+            return redirect('end_of_shift_report')
+        
+        try:
+            revenue = float(revenue)
+            shift_hours = float(shift_hours)
+        except ValueError:
+            messages.error(request, 'Неверный формат чисел')
+            return redirect('end_of_shift_report')
+        
+        # Получаем выбранных сотрудников
+        employees = Employee.objects.filter(id__in=selected_employees)
+        
+        # Собираем данные по часам работы
+        employee_hours = []
+        total_hours = 0
+        
+        for employee in employees:
+            # Получаем все смены сотрудника за сегодня
+            shifts = Shift.objects.filter(
+                employee=employee,
+                date=today,
+                is_closed=True
+            )
+            
+            hours = sum([float(s.hours_worked) for s in shifts])
+            employee_hours.append({
+                'employee': employee,
+                'hours': hours
+            })
+            total_hours += hours
+        
+        if total_hours == 0:
+            messages.error(request, 'У выбранных сотрудников нет отработанных часов за сегодня')
+            return redirect('end_of_shift_report')
+        
+        # НОВАЯ ФОРМУЛА:
+        # Сначала находим сколько "смен" отработано: total_hours / shift_hours
+        # Затем делим выручку на это количество: revenue / (total_hours / shift_hours)
+        # Упрощенно: revenue * shift_hours / total_hours - это выручка за одну "условную смену"
+        revenue_per_shift = (revenue * shift_hours) / total_hours if total_hours > 0 else 0
+        
+        # Рассчитываем выручку на каждого сотрудника
+        report_data = []
+        for item in employee_hours:
+            # Выручка сотрудника = (часы сотрудника / часы смены) * выручка за смену
+            # Или упрощенно: (часы сотрудника * revenue_per_shift) / shift_hours
+            revenue_per_employee = (item['hours'] * revenue_per_shift) / shift_hours if shift_hours > 0 else 0
+            
+            report_data.append({
+                'employee': item['employee'],
+                'hours': round(item['hours'], 2),
+                'revenue': round(revenue_per_employee, 2),
+                'percentage': round((item['hours'] / total_hours) * 100, 1) if total_hours > 0 else 0
+            })
+        
+        # Сортируем по выручке
+        report_data.sort(key=lambda x: x['revenue'], reverse=True)
+        
+        context = {
+            'employees_with_shifts': employees_with_shifts,
+            'report_data': report_data,
+            'revenue': revenue,
+            'shift_hours': shift_hours,
+            'total_hours': round(total_hours, 2),
+            'revenue_per_shift': round(revenue_per_shift, 2),
+            'has_open_shifts': has_open_shifts,
+            'show_report': True,
+        }
+        return render(request, 'shifts/end_of_shift_report.html', context)
+    
+    context = {
+        'employees_with_shifts': employees_with_shifts,
+        'has_open_shifts': has_open_shifts,
+        'show_report': False,
+    }
+    return render(request, 'shifts/end_of_shift_report.html', context)
+
+
+# Добавьте в начало файла imports
+from django.http import JsonResponse, HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+import base64
+from datetime import datetime
+from .models import ShiftReport  # Создадим эту модель
+
+
+@login_required
+@manager_or_admin_required
+def end_of_shift_report(request):
+    """Отчет конца смены с распределением выручки"""
+    
+    today = timezone.localtime(timezone.now()).date()
+    
+    # Проверяем, есть ли открытые смены
+    open_shifts = Shift.objects.filter(is_closed=False)
+    has_open_shifts = open_shifts.exists()
+    
+    # Получаем историю отчетов
+    report_history = ShiftReport.objects.filter(
+        created_by=request.user.employee
+    )[:10] if 'ShiftReport' in globals() else []
+    
+    # Получаем всех сотрудников с закрытыми сменами за сегодня
+    employees_with_shifts = Employee.objects.filter(
+        shifts__date=today,
+        shifts__is_closed=True
+    ).distinct()
+    
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        
+        if action == 'save_screenshot':
+            # Сохранение скриншота
+            screenshot_data = request.POST.get('screenshot')
+            report_date = request.POST.get('report_date')
+            revenue = request.POST.get('revenue')
+            shift_hours = request.POST.get('shift_hours')
+            report_data_json = request.POST.get('report_data')
+            
+            if screenshot_data and screenshot_data.startswith('data:image'):
+                # Конвертируем base64 в файл
+                format, imgstr = screenshot_data.split(';base64,')
+                ext = format.split('/')[-1]
+                filename = f"reports/shift_report_{report_date}_{datetime.now().strftime('%H%M%S')}.{ext}"
+                
+                from django.core.files.base import ContentFile
+                import base64
+                
+                # Сохраняем в модель если есть
+                if 'ShiftReport' in globals():
+                    report = ShiftReport.objects.create(
+                        date=report_date,
+                        revenue=revenue,
+                        shift_hours=shift_hours,
+                        data=json.loads(report_data_json) if report_data_json else {},
+                        created_by=request.user.employee
+                    )
+                    # Сохраняем скриншот
+                    report.screenshot.save(filename, ContentFile(base64.b64decode(imgstr)))
+                    messages.success(request, 'Отчет сохранен в историю!')
+                else:
+                    messages.warning(request, 'Функция сохранения временно недоступна')
+            
+            return redirect('end_of_shift_report')
+        
+        # Обычная обработка отчета
+        selected_employees = request.POST.getlist('selected_employees')
+        revenue = request.POST.get('revenue')
+        shift_hours = request.POST.get('shift_hours', 12)
+        
+        if not selected_employees:
+            messages.error(request, 'Выберите хотя бы одного сотрудника')
+            return redirect('end_of_shift_report')
+        
+        if not revenue:
+            messages.error(request, 'Введите выручку за день')
+            return redirect('end_of_shift_report')
+        
+        try:
+            revenue = float(revenue)
+            shift_hours = float(shift_hours)
+        except ValueError:
+            messages.error(request, 'Неверный формат чисел')
+            return redirect('end_of_shift_report')
+        
+        # Получаем выбранных сотрудников
+        employees = Employee.objects.filter(id__in=selected_employees)
+        
+        # Собираем данные по часам работы
+        employee_hours = []
+        total_hours = 0
+        
+        for employee in employees:
+            shifts = Shift.objects.filter(
+                employee=employee,
+                date=today,
+                is_closed=True
+            )
+            
+            hours = sum([float(s.hours_worked) for s in shifts])
+            employee_hours.append({
+                'employee': employee,
+                'hours': hours
+            })
+            total_hours += hours
+        
+        if total_hours == 0:
+            messages.error(request, 'У выбранных сотрудников нет отработанных часов за сегодня')
+            return redirect('end_of_shift_report')
+        
+        # Рассчитываем выручку
+        revenue_per_shift = (revenue * shift_hours) / total_hours if total_hours > 0 else 0
+        
+        report_data = []
+        for item in employee_hours:
+            revenue_per_employee = (item['hours'] * revenue_per_shift) / shift_hours if shift_hours > 0 else 0
+            
+            report_data.append({
+                'employee_id': item['employee'].id,
+                'employee_name': item['employee'].get_full_name(),
+                'hourly_rate': float(item['employee'].hourly_rate),
+                'hours': round(item['hours'], 2),
+                'revenue': round(revenue_per_employee, 2),
+                'percentage': round((item['hours'] / total_hours) * 100, 1) if total_hours > 0 else 0
+            })
+        
+        report_data.sort(key=lambda x: x['revenue'], reverse=True)
+        
+        # Сохраняем отчет в историю если модель существует
+        if 'ShiftReport' in globals():
+            ShiftReport.objects.create(
+                date=today,
+                revenue=revenue,
+                shift_hours=shift_hours,
+                data={
+                    'employees': report_data,
+                    'total_hours': total_hours,
+                    'revenue_per_shift': revenue_per_shift
+                },
+                created_by=request.user.employee
+            )
+            messages.success(request, 'Отчет сохранен в историю!')
+        
+        context = {
+            'employees_with_shifts': employees_with_shifts,
+            'report_data': report_data,
+            'revenue': revenue,
+            'shift_hours': shift_hours,
+            'total_hours': round(total_hours, 2),
+            'revenue_per_shift': round(revenue_per_shift, 2),
+            'has_open_shifts': has_open_shifts,
+            'show_report': True,
+            'report_history': report_history,
+            'today': today,
+        }
+        return render(request, 'shifts/end_of_shift_report.html', context)
+    
+    context = {
+        'employees_with_shifts': employees_with_shifts,
+        'has_open_shifts': has_open_shifts,
+        'show_report': False,
+        'report_history': report_history,
+        'today': today,
+    }
+    return render(request, 'shifts/end_of_shift_report.html', context)
+
+@login_required
+@manager_or_admin_required
+def report_history(request):
+    """История отчетов конца смены"""
+    reports = ShiftReport.objects.filter(created_by=request.user.employee)
+    
+    # Фильтрация по дате
+    date_from = request.GET.get('date_from')
+    date_to = request.GET.get('date_to')
+    
+    if date_from:
+        reports = reports.filter(date__gte=date_from)
+    if date_to:
+        reports = reports.filter(date__lte=date_to)
+    
+    context = {
+        'reports': reports,
+        'date_from': date_from,
+        'date_to': date_to,
+    }
+    return render(request, 'shifts/report_history.html', context)
