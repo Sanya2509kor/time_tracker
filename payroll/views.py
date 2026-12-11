@@ -10,25 +10,63 @@ from .models import Deduction, SalaryPayment
 from .forms import DeductionForm
 
 @login_required
-@manager_or_admin_required  # Теперь и менеджеры могут смотреть
-def deduction_list(request, employee_id=None):
+@manager_or_admin_required
+def deduction_list(request):
     """Список списаний"""
-    if employee_id:
-        deductions = Deduction.objects.filter(employee_id=employee_id)
-        employee = get_object_or_404(Employee, id=employee_id)
-    else:
-        # Менеджеры видят списания всех сотрудников
-        if request.user.employee.is_manager and not request.user.employee.is_admin:
-            # Менеджер видит списания только своих подчиненных? Если да - добавьте фильтр
-            deductions = Deduction.objects.all()
-        else:
-            deductions = Deduction.objects.all()
-        employee = None
+    deductions = Deduction.objects.all().select_related('employee')
     
-    return render(request, 'payroll/deduction_list.html', {
+    # Фильтрация
+    employee_id = request.GET.get('employee')
+    date_from = request.GET.get('date_from')
+    date_to = request.GET.get('date_to')
+    year = request.GET.get('year')
+    month = request.GET.get('month')
+    
+    if employee_id:
+        deductions = deductions.filter(employee_id=employee_id)
+    if date_from:
+        deductions = deductions.filter(created_date__gte=date_from)
+    if date_to:
+        deductions = deductions.filter(created_date__lte=date_to)
+    if year:
+        deductions = deductions.filter(year=year)
+    else: 
+        year = datetime.now().year
+    if month:
+        deductions = deductions.filter(month=month)
+    else: 
+        month = datetime.now().month
+    
+    # Сортируем
+    deductions = deductions.order_by('-created_date', '-id')
+    
+    # Пагинация
+    from django.core.paginator import Paginator
+    paginator = Paginator(deductions, 20)  # 20 записей на страницу
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    # Получаем список доступных лет для фильтра
+    years = Deduction.objects.dates('created_date', 'year').distinct()
+    years = [y.year for y in years]
+    
+    months = [
+        (1, 'Январь'), (2, 'Февраль'), (3, 'Март'), (4, 'Апрель'),
+        (5, 'Май'), (6, 'Июнь'), (7, 'Июль'), (8, 'Август'),
+        (9, 'Сентябрь'), (10, 'Октябрь'), (11, 'Ноябрь'), (12, 'Декабрь')
+    ]
+    
+    context = {
+        'page_obj': page_obj,
         'deductions': deductions,
-        'employee': employee
-    })
+        'date_from': date_from,
+        'date_to': date_to,
+        'selected_year': int(year) if year else None,
+        'selected_month': int(month) if month else None,
+        'years': years,
+        'months': months,
+    }
+    return render(request, 'payroll/deduction_list.html', context)
 
 @login_required
 @manager_or_admin_required  # Теперь и менеджеры могут добавлять

@@ -1,29 +1,190 @@
 {% extends 'base.html' %}
 
 {% block auth_content %}
-<div class="container mt-5">
+<div class="container mt-3 mt-md-5">
     <div class="row justify-content-center">
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Вход в систему</h4>
+        <div class="col-10 col-sm-8 col-md-5 col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white text-center">
+                    <i class="fas fa-user-circle fa-2x mb-2 d-block"></i>
+                    <h4 class="mb-0 fs-5 fs-md-4">Вход в систему</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-3 p-md-4">
+                    {% if form.errors %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Неверный логин или пароль
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+                    
                     <form method="post">
                         {% csrf_token %}
                         <div class="mb-3">
-                            <label for="username" class="form-label">Логин</label>
-                            <input type="text" name="username" id="username" class="form-control" required>
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user me-1"></i> Логин
+                            </label>
+                            <input type="text" name="username" id="username" class="form-control" 
+                                   placeholder="Введите ваш логин" required autofocus>
                         </div>
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Пароль</label>
-                            <input type="password" name="password" id="password" class="form-control" required>
+                        <div class="mb-4">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-1"></i> Пароль
+                            </label>
+                            <input type="password" name="password" id="password" class="form-control" 
+                                   placeholder="Введите пароль" required>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Войти</button>
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="fas fa-sign-in-alt me-2"></i> Войти
+                        </button>
                     </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i> 
+                            Система учета рабочего времени
+                        </small>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    /* Мобильные стили */
+    @media (max-width: 768px) {
+        /* Отступы */
+        .container {
+            margin-top: 15px !important;
+        }
+        
+        /* Карточка */
+        .card {
+            border-radius: 16px;
+        }
+        
+        .card-header {
+            padding: 20px 16px;
+            border-radius: 16px 16px 0 0 !important;
+        }
+        
+        .card-header i {
+            font-size: 2rem;
+        }
+        
+        .card-header h4 {
+            font-size: 1.1rem;
+        }
+        
+        /* Поля ввода */
+        .form-control {
+            font-size: 16px;
+            padding: 12px 14px;
+            min-height: 48px;
+            border-radius: 10px;
+        }
+        
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        
+        /* Кнопка входа */
+        .btn-primary {
+            padding: 12px 16px;
+            font-size: 1rem;
+            min-height: 48px;
+            border-radius: 10px;
+        }
+        
+        /* Предупреждение */
+        .alert {
+            padding: 12px;
+            font-size: 0.85rem;
+            border-radius: 10px;
+        }
+        
+        .alert .btn-close {
+            padding: 8px;
+        }
+        
+        /* Разделитель */
+        hr {
+            margin: 20px 0;
+        }
+        
+        /* Текст внизу */
+        .text-muted {
+            font-size: 0.7rem;
+        }
+    }
+    
+    /* Для очень маленьких экранов */
+    @media (max-width: 375px) {
+        .card-header {
+            padding: 16px 12px;
+        }
+        
+        .card-header i {
+            font-size: 1.5rem;
+        }
+        
+        .card-header h4 {
+            font-size: 0.95rem;
+        }
+        
+        .card-body {
+            padding: 20px 12px !important;
+        }
+        
+        .form-control {
+            padding: 10px 12px;
+            min-height: 44px;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            padding: 10px 14px;
+            min-height: 44px;
+            font-size: 0.9rem;
+        }
+        
+        .form-label {
+            font-size: 0.8rem;
+        }
+        
+        .alert {
+            padding: 10px;
+            font-size: 0.75rem;
+        }
+    }
+    
+    /* Анимация для кнопки */
+    .btn-primary:active {
+        transform: scale(0.97);
+        transition: transform 0.05s;
+    }
+    
+    /* Улучшаем фокус на полях */
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    
+    /* Плейсхолдеры */
+    .form-control::placeholder {
+        color: #adb5bd;
+        font-size: 0.85rem;
+    }
+    
+    /* Убираем авто-заполнение фоном */
+    .form-control:-webkit-autofill,
+    .form-control:-webkit-autofill:focus {
+        transition: background-color 600000s 0s, color 600000s 0s;
+    }
+</style>
 {% endblock %}

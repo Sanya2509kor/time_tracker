@@ -20,10 +20,10 @@ class DeductionAdmin(admin.ModelAdmin):
         ('Период', {
             'fields': ('month', 'year')
         }),
-        ('Системная информация', {
-            'fields': ('created_date',),
-            'classes': ('collapse',)
-        }),
+        # ('Системная информация', {
+        #     'fields': ('created_date',),
+        #     'classes': ('collapse',)
+        # }),
     )
     
     def type_colored(self, obj):

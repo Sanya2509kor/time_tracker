@@ -150,13 +150,15 @@ def my_shifts(request):
     emp = request.user.employee
     
     # Параметры фильтрации
-    year = request.GET.get('year', datetime.now().year)
+    year = request.GET.get('year')
     month = request.GET.get('month')
     date_from = request.GET.get('date_from')
     date_to = request.GET.get('date_to')
     
-    shifts = Shift.objects.filter(employee=emp, is_closed=True)
+    # Базовый запрос - показываем и открытые, и закрытые смены
+    shifts = Shift.objects.filter(employee=emp)
     
+    # Применяем фильтры
     if year:
         shifts = shifts.filter(date__year=year)
     if month:
@@ -166,21 +168,39 @@ def my_shifts(request):
     if date_to:
         shifts = shifts.filter(date__lte=date_to)
     
+    # Сортируем по дате (новые сверху)
     shifts = shifts.order_by('-date')
     
-    # Статистика по отфильтрованным сменам
-    total_hours = sum([float(s.hours_worked) for s in shifts])
-    total_earned = sum([float(s.earnings) for s in shifts])
+    # Статистика по отфильтрованным сменам (только закрытые для статистики)
+    closed_shifts = shifts.filter(is_closed=True)
+    total_hours = sum([float(s.hours_worked) for s in closed_shifts])
+    total_earned = sum([float(s.earnings) for s in closed_shifts])
+    
+    # Пагинация
+    from django.core.paginator import Paginator
+    paginator = Paginator(shifts, 32)  # 32 смен на страницу
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    # Устанавливаем значения по умолчанию для выбранного года и месяца
+    current_year = datetime.now().year
+    current_month = datetime.now().month
+    
+    selected_year = int(year) if year else current_year
+    selected_month = int(month) if month else current_month
     
     context = {
-        'shifts': shifts,
+        'page_obj': page_obj,
+        'shifts': page_obj.object_list,
         'total_hours': round(total_hours, 2),
         'total_earned': round(total_earned, 2),
-        'selected_year': int(year),
-        'selected_month': int(month) if month else None,
+        'selected_year': selected_year,
+        'selected_month': selected_month,
         'date_from': date_from,
         'date_to': date_to,
         'years': range(2020, datetime.now().year + 1),
+        'current_year': current_year,
+        'current_month': current_month,
         'months': [
             (1, 'Январь'), (2, 'Февраль'), (3, 'Март'), (4, 'Апрель'),
             (5, 'Май'), (6, 'Июнь'), (7, 'Июль'), (8, 'Август'),
@@ -188,6 +208,7 @@ def my_shifts(request):
         ],
     }
     return render(request, 'employees/my_shifts.html', context)
+
 
 @login_required
 def my_deductions(request):
@@ -204,6 +225,10 @@ def my_deductions(request):
         deductions = deductions.filter(year=year)
     if month:
         deductions = deductions.filter(month=month)
+    else: 
+        current_month = datetime.now().month
+        deductions = deductions.filter(month=current_month)
+        month = current_month
     
     deductions = deductions.order_by('-created_date')
     

@@ -13,16 +13,6 @@ class Employee(models.Model):
     email = models.EmailField('Email', blank=True, null=True)
     created_at = models.DateTimeField('Дата создания', auto_now_add=True)
     
-    calendar_days = models.IntegerField('Дней в календаре', default=3,
-        choices=[
-            (1, '1 день (только сегодня)'),
-            (3, '3 дня (вчера, сегодня, завтра)'),
-            (7, 'Неделя (7 дней)'),
-            (14, '2 недели (14 дней)'),
-            (30, 'Месяц (30 дней)'),
-        ]
-    )
-    
     
     class Meta:
         verbose_name = 'Сотрудник'

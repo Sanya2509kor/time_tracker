@@ -4,33 +4,33 @@
 {% block title %}Учет смен{% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4 py-4">
+<div class="container-fluid px-3 px-md-4 py-3 py-md-4">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom flex-wrap gap-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 mb-md-4 pb-2 border-bottom flex-wrap gap-2">
         <div>
-            <h1 class="display-5 fw-bold" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
-                <i class="fas fa-calendar-alt me-3" style="background: none; -webkit-text-fill-color: #667eea;"></i>Учет смен
+            <h1 class="display-6 fw-bold" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 1.5rem;">
+                <i class="fas fa-calendar-alt me-2" style="background: none; -webkit-text-fill-color: #667eea;"></i>Учет смен
             </h1>
-            <p class="text-muted mt-2 ms-1">Управление рабочими сменами сотрудников</p>
+            <p class="text-muted mt-1 ms-1 small">Управление рабочими сменами сотрудников</p>
         </div>
     </div>
     
     <!-- Search and Filter Bar -->
     <div class="card shadow-sm mb-4 border-0">
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-8">
+        <div class="card-body p-2 p-md-3">
+            <div class="row g-2">
+                <div class="col-12 col-md-8">
                     <div class="input-group">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="fas fa-search text-muted"></i>
                         </span>
-                        <input type="text" id="searchEmployee" class="form-control border-start-0" placeholder="Поиск сотрудников по имени...">
+                        <input type="text" id="searchEmployee" class="form-control border-start-0" placeholder="Поиск сотрудников...">
                         <button id="clearSearch" class="btn btn-outline-secondary" type="button" style="display: none;">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-12 col-md-4">
                     <select id="filterStatus" class="form-select">
                         <option value="all">👥 Все сотрудники</option>
                         <option value="open">🟡 С открытыми сменами</option>
@@ -41,41 +41,41 @@
         </div>
     </div>
     
-    <!-- Quick Stats -->
-    <div class="row mb-4 g-3">
-        <div class="col-md-4">
+    <!-- Quick Stats - адаптивные -->
+    <div class="row g-2 g-md-3 mb-4">
+        <div class="col-6 col-md-4">
             <div class="card bg-primary text-white shadow-sm border-0">
-                <div class="card-body">
+                <div class="card-body text-center p-2 p-md-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="mb-0 opacity-75">Всего сотрудников</h6>
-                            <h2 class="mb-0 fw-bold">{{ employees|length }}</h2>
+                            <h6 class="mb-0 opacity-75 small">Всего</h6>
+                            <h2 class="mb-0 fw-bold fs-4 fs-md-3">{{ employees|length }}</h2>
                         </div>
                         <i class="fas fa-users fa-2x opacity-50"></i>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-6 col-md-4">
             <div class="card bg-warning text-dark shadow-sm border-0">
-                <div class="card-body">
+                <div class="card-body text-center p-2 p-md-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="mb-0 opacity-75">Открытых смен</h6>
-                            <h2 class="mb-0 fw-bold" id="openShiftsCount">0</h2>
+                            <h6 class="mb-0 opacity-75 small">Открытых</h6>
+                            <h2 class="mb-0 fw-bold fs-4 fs-md-3" id="openShiftsCount">0</h2>
                         </div>
                         <i class="fas fa-play-circle fa-2x opacity-50"></i>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-6 col-md-4">
             <div class="card bg-info text-white shadow-sm border-0">
-                <div class="card-body">
+                <div class="card-body text-center p-2 p-md-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="mb-0 opacity-75">Активных дат</h6>
-                            <h2 class="mb-0 fw-bold">{{ dates_info|length }}</h2>
+                            <h6 class="mb-0 opacity-75 small">Активных дат</h6>
+                            <h2 class="mb-0 fw-bold fs-4 fs-md-3">{{ dates_info|length }}</h2>
                         </div>
                         <i class="fas fa-calendar-day fa-2x opacity-50"></i>
                     </div>
@@ -84,15 +84,15 @@
         </div>
     </div>
     
-    <!-- Info Alert -->
+    <!-- Info Alert - адаптированный -->
     <div class="alert alert-info border-start border-4 border-primary shadow-sm mb-4" role="alert">
         <div class="d-flex">
             <div class="flex-shrink-0">
                 <i class="fas fa-lightbulb fa-2x text-primary"></i>
             </div>
             <div class="flex-grow-1 ms-3">
-                <h5 class="alert-heading mb-2">Информация по работе со сменами</h5>
-                <ul class="mb-0 ps-3">
+                <h5 class="alert-heading mb-2 fs-6">Информация по работе со сменами</h5>
+                <ul class="mb-0 ps-3 small">
                     <li><i class="fas fa-check-circle text-success me-2"></i>Смены можно открывать только на сегодняшний день</li>
                     <li><i class="fas fa-clock text-info me-2"></i>При открытии/закрытии смены можно указать время</li>
                     <li><i class="fas fa-exclamation-triangle text-warning me-2"></i>Если смена осталась открытой с прошлого дня, она будет отображаться отдельно</li>
@@ -101,35 +101,34 @@
         </div>
     </div>
 
-    <!-- После quick stats добавьте -->
+    <!-- Кнопка отчета -->
     <div class="row mb-4">
         <div class="col-12">
-            <a href="{% url 'end_of_shift_report' %}" class="btn btn-lg btn-info w-100">
+            <a href="{% url 'end_of_shift_report' %}" class="btn btn-lg btn-info w-100 py-2">
                 <i class="fas fa-chart-line me-2"></i>Сформировать отчет конца смены
             </a>
         </div>
     </div>
     
-    <!-- Employee Cards Grid - вся карточка кликабельная -->
-    <div class="row g-3" id="employeesGrid">
+    <!-- Employee Cards Grid - адаптивные карточки -->
+    <div class="row g-2 g-md-3" id="employeesGrid">
         {% for employee in employees %}
-        <div class="col-xl-3 col-lg-4 col-md-6 employee-card" 
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3 employee-card" 
              data-employee-name="{{ employee.get_full_name|lower }}" 
              data-employee-id="{{ employee.id }}">
             
-            <!-- Вся карточка кликабельная -->
             <div class="card h-100 border-0 shadow-sm hover-shadow transition-all employee-card-clickable" 
                  style="cursor: pointer;"
                  data-employee-id="{{ employee.id }}"
                  data-employee-name="{{ employee.get_full_name }}">
-                <div class="card-body p-3">
+                <div class="card-body p-2 p-md-3">
                     <!-- Аватар и имя -->
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="avatar-circle" style="width: 55px; height: 55px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                            <i class="fas fa-user fa-2x text-white"></i>
+                    <div class="d-flex align-items-center gap-2 gap-md-3 mb-2 mb-md-3">
+                        <div class="avatar-circle" style="width: 45px; height: 45px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-user fa-xl text-white"></i>
                         </div>
                         <div class="flex-grow-1">
-                            <h6 class="mb-1 fw-bold employee-name">{{ employee.get_full_name }}</h6>
+                            <h6 class="mb-1 fw-bold employee-name fs-6">{{ employee.get_full_name|truncatechars:25 }}</h6>
                         </div>
                     </div>
                     
@@ -144,7 +143,7 @@
                                             <i class="fas fa-calendar-day me-1"></i>{{ date_info.date|date:"d.m.Y" }}
                                         </small>
                                         <br>
-                                        <small class="text-muted">{{ date_info.date|date:"l" }}</small>
+                                        <small class="text-muted">{{ date_info.date|date:"l"}}</small>
                                     </div>
                                     {% if date_info.is_today %}
                                         <span class="badge bg-primary">Сегодня</span>
@@ -165,7 +164,6 @@
                                                         <i class="fas fa-hourglass-start"></i> {{ shift.start_time|time:"H:i" }}
                                                     </div>
                                                 </div>
-                                                <!-- Увеличенная кнопка закрытия -->
                                                 <button type="button" class="btn btn-danger btn-md w-100 close-shift-btn py-2" 
                                                         data-bs-toggle="modal" 
                                                         data-bs-target="#closeShiftModal" 
@@ -173,20 +171,19 @@
                                                         data-employee-name="{{ employee.get_full_name }}"
                                                         data-shift-id="{{ shift.id }}"
                                                         data-date="{{ date_info.date.isoformat }}">
-                                                    <i class="fas fa-lock me-2"></i> Закрыть смену
+                                                    <i class="fas fa-lock me-2"></i> Закрыть
                                                 </button>
                                             </div>
                                         {% else %}
                                             {% if date_info.is_today %}
                                                 <div class="text-center" data-has-shift="false" data-date="{{ date_info.date.isoformat }}">
-                                                    <!-- Увеличенная кнопка открытия -->
                                                     <button type="button" class="btn btn-success btn-md w-100 open-shift-btn py-2" 
                                                             data-bs-toggle="modal" 
                                                             data-bs-target="#openShiftModal" 
                                                             data-employee-id="{{ employee.id }}" 
                                                             data-employee-name="{{ employee.get_full_name }}"
                                                             data-date="{{ date_info.date.isoformat }}">
-                                                        <i class="fas fa-play me-2"></i> Открыть смену
+                                                        <i class="fas fa-play me-2"></i> Открыть
                                                     </button>
                                                 </div>
                                             {% else %}
@@ -216,26 +213,26 @@
     </div>
 </div>
 
-<!-- Модальное окно для открытия смены -->
+<!-- Модальные окна (адаптированы) -->
 <div class="modal fade" id="openShiftModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-success text-white border-0">
                 <div class="d-flex align-items-center">
                     <i class="fas fa-play-circle fa-2x me-2"></i>
-                    <h5 class="modal-title">Открытие смены</h5>
+                    <h5 class="modal-title fs-6">Открытие смены</h5>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <form method="post" id="openShiftForm">
+            <form id="openShiftForm">
                 {% csrf_token %}
-                <div class="modal-body p-4">
-                    <div class="text-center mb-4">
+                <div class="modal-body p-3 p-md-4">
+                    <div class="text-center mb-3">
                         <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex p-3 mb-3">
                             <i class="fas fa-user-clock fa-3x text-success"></i>
                         </div>
-                        <p class="mb-2">Выберите время начала смены для</p>
-                        <h4 class="fw-bold text-success" id="openEmployeeName"></h4>
+                        <p class="mb-2 small">Выберите время начала смены для</p>
+                        <h4 class="fw-bold text-success fs-6" id="openEmployeeName"></h4>
                     </div>
                     
                     <input type="hidden" name="action" value="open">
@@ -243,19 +240,17 @@
                     <input type="hidden" name="date" id="openDate">
                     
                     <div class="mb-3">
-                        <label class="form-label fw-bold">
-                            <i class="fas fa-clock me-2 text-success"></i>Время начала смены:
+                        <label class="form-label fw-bold small">
+                            <i class="fas fa-clock me-2 text-success"></i>Время начала:
                         </label>
-                        <input type="time" name="start_time" class="form-control form-control-lg" id="openStartTime" step="60" required>
-                        <small class="text-muted mt-2 d-block">
-                            <i class="fas fa-info-circle me-1"></i>Вы можете изменить время, если сотрудник начал работу в другое время
-                        </small>
+                        <input type="time" name="start_time" class="form-control" id="openStartTime" step="60" required>
+                        <small class="text-muted mt-2 d-block small">Вы можете изменить время, если сотрудник начал работу в другое время</small>
                     </div>
                 </div>
-                <div class="modal-footer border-0 bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="submit" class="btn btn-success px-4">
-                        <i class="fas fa-play me-2"></i>Открыть смену
+                <div class="modal-footer border-0 bg-light p-3">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-success btn-sm px-4">
+                        <i class="fas fa-play me-2"></i>Открыть
                     </button>
                 </div>
             </form>
@@ -263,51 +258,61 @@
     </div>
 </div>
 
-<!-- Модальное окно для закрытия смены -->
 <div class="modal fade" id="closeShiftModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-danger text-white border-0">
                 <div class="d-flex align-items-center">
                     <i class="fas fa-lock fa-2x me-2"></i>
-                    <h5 class="modal-title">Закрытие смены</h5>
+                    <h5 class="modal-title fs-6">Закрытие смены</h5>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <form method="post" id="closeShiftForm">
+            <form id="closeShiftForm">
                 {% csrf_token %}
-                <div class="modal-body p-4">
-                    <div class="text-center mb-4">
+                <div class="modal-body p-3 p-md-4">
+                    <div class="text-center mb-3">
                         <div class="rounded-circle bg-danger bg-opacity-10 d-inline-flex p-3 mb-3">
                             <i class="fas fa-hourglass-end fa-3x text-danger"></i>
                         </div>
-                        <p class="mb-2">Выберите время окончания смены для</p>
-                        <h4 class="fw-bold text-danger" id="closeEmployeeName"></h4>
-                        <div class="alert alert-info mt-3 mb-0">
-                            <i class="fas fa-info-circle me-2"></i>
-                            Начало смены: <strong id="shiftStartTime"></strong>
+                        <p class="mb-2 small">Выберите дату и время окончания для</p>
+                        <h4 class="fw-bold text-danger fs-6" id="closeEmployeeName"></h4>
+                        <div class="alert alert-info mt-3 mb-0 py-2">
+                            <i class="fas fa-info-circle me-2 small"></i>
+                            <small>Начало: <strong id="shiftStartTime"></strong></small><br>
+                            <small class="text-muted">Дата смены: <strong id="shiftDate"></strong></small>
                         </div>
                     </div>
                     
                     <input type="hidden" name="action" value="close">
                     <input type="hidden" name="employee_id" id="closeEmployeeId">
                     <input type="hidden" name="shift_id" id="closeShiftId">
-                    <input type="hidden" name="date" id="closeDate">
                     
                     <div class="mb-3">
-                        <label class="form-label fw-bold">
-                            <i class="fas fa-clock me-2 text-danger"></i>Время окончания смены:
+                        <label class="form-label fw-bold small">
+                            <i class="fas fa-calendar-alt me-2 text-danger"></i>Дата окончания:
                         </label>
-                        <input type="time" name="end_time" class="form-control form-control-lg" id="closeEndTime" step="60" required>
-                        <small class="text-muted mt-2 d-block">
-                            <i class="fas fa-info-circle me-1"></i>Вы можете изменить время, если сотрудник закончил работу в другое время
-                        </small>
+                        <input type="date" name="end_date" class="form-control" id="closeEndDate" required>
+                        <small class="text-muted mt-2 d-block small">Выберите дату, когда смена была завершена</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">
+                            <i class="fas fa-clock me-2 text-danger"></i>Время окончания:
+                        </label>
+                        <input type="time" name="end_time" class="form-control" id="closeEndTime" step="60" required>
+                        <small class="text-muted mt-2 d-block small">Вы можете изменить время, если сотрудник закончил работу в другое время</small>
+                    </div>
+                    
+                    <div class="alert alert-warning small" id="dateWarning" style="display: none;">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span id="warningMessage"></span>
                     </div>
                 </div>
-                <div class="modal-footer border-0 bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="submit" class="btn btn-danger px-4">
-                        <i class="fas fa-lock me-2"></i>Закрыть смену
+                <div class="modal-footer border-0 bg-light p-3">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger btn-sm px-4" id="submitCloseBtn">
+                        <i class="fas fa-lock me-2"></i>Закрыть
                     </button>
                 </div>
             </form>
@@ -354,52 +359,108 @@
         display: none;
     }
     
-    /* Увеличенные кнопки */
     .btn-md {
         padding: 0.6rem 1rem;
         font-size: 1rem;
         font-weight: 500;
     }
     
-    /* Курсор указателя для всей карточки */
     .employee-card-clickable {
         cursor: pointer;
     }
     
+    .employee-name {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    
+    /* Мобильные стили */
     @media (max-width: 768px) {
         .container-fluid {
-            padding: 1rem;
+            padding: 0.75rem;
         }
         
         .avatar-circle {
-            width: 45px !important;
-            height: 45px !important;
+            width: 40px !important;
+            height: 40px !important;
         }
         
         .avatar-circle i {
-            font-size: 1.5rem !important;
+            font-size: 1.2rem !important;
         }
         
         .employee-name {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
         }
         
         .btn-md {
-            padding: 0.5rem 0.8rem;
-            font-size: 0.9rem;
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+        }
+        
+        .date-card {
+            padding: 8px !important;
+        }
+        
+        .date-card small {
+            font-size: 0.7rem;
+        }
+        
+        .alert {
+            padding: 10px;
+        }
+        
+        .badge {
+            font-size: 0.65rem;
+            padding: 3px 6px;
+        }
+        
+        h1.display-6 {
+            font-size: 1.2rem !important;
+        }
+        
+        .modal-body {
+            padding: 16px !important;
+        }
+        
+        .btn-sm {
+            min-height: 36px;
         }
     }
-
-    .employee-name {
-    font-size: 1.1rem;
-    font-weight: 600;
-    }
-
-    /* Для мобильных устройств */
-    @media (max-width: 768px) {
+    
+    /* Для очень маленьких экранов */
+    @media (max-width: 375px) {
         .employee-name {
-            font-size: 1rem;
+            font-size: 0.75rem;
         }
+        
+        .date-card small {
+            font-size: 0.6rem;
+        }
+        
+        .btn-md {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.5rem;
+        }
+        
+        .avatar-circle {
+            width: 35px !important;
+            height: 35px !important;
+        }
+        
+        .avatar-circle i {
+            font-size: 1rem !important;
+        }
+    }
+    
+    /* Анимация для кнопок */
+    .btn:active {
+        transform: scale(0.97);
+        transition: transform 0.05s;
+    }
+    
+    .card:active {
+        transform: scale(0.99);
     }
 </style>
 {% endblock %}
@@ -407,7 +468,7 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Функция для получения текущего времени
+    // Функция для получения текущего времени в локальном времени
     function getCurrentTime() {
         const now = new Date();
         const hours = String(now.getHours()).padStart(2, '0');
@@ -415,17 +476,86 @@ document.addEventListener('DOMContentLoaded', function() {
         return `${hours}:${minutes}`;
     }
     
-    // Функция для обновления атрибутов открытых смен
-    function updateOpenShiftsAttributes() {
-        const cards = document.querySelectorAll('.employee-card');
-        cards.forEach(card => {
-            const hasOpenShift = card.querySelector('.shift-open-cell') !== null;
-            card.setAttribute('data-has-open-shift', hasOpenShift ? 'true' : 'false');
-        });
+    // Функция для получения текущей даты в локальном времени
+    function getCurrentDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    // Функция для получения текущей даты в формате для сравнения
+    function getCurrentDateForCompare() {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        return now;
+    }
+    
+    // Функция для обновления UI после открытия/закрытия смены
+    function updateShiftUI(employeeId, date, action, shiftData) {
+        // Находим карточку сотрудника
+        const card = document.querySelector(`.employee-card[data-employee-id="${employeeId}"]`);
+        if (!card) return;
+        
+        // Находим ячейку с датой
+        const dateCell = card.querySelector(`[data-date="${date}"]`);
+        if (!dateCell) return;
+        
+        const parentDiv = dateCell.closest('.date-card') || dateCell;
+        
+        if (action === 'open') {
+            // Обновляем UI для открытой смены
+            parentDiv.innerHTML = `
+                <div class="text-center shift-open-cell" data-has-shift="true" data-shift-id="${shiftData.shift_id}" data-date="${date}">
+                    <div class="alert alert-warning py-2 mb-2">
+                        <i class="fas fa-play-circle me-1"></i>
+                        <strong>Открыта</strong>
+                        <div class="small mt-1">
+                            <i class="fas fa-hourglass-start"></i> ${shiftData.start_time}
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-md w-100 close-shift-btn py-2" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#closeShiftModal" 
+                            data-employee-id="${employeeId}" 
+                            data-employee-name="${shiftData.employee_name || ''}"
+                            data-shift-id="${shiftData.shift_id}"
+                            data-date="${date}">
+                        <i class="fas fa-lock me-2"></i> Закрыть
+                    </button>
+                </div>
+            `;
+        } else if (action === 'close') {
+            // Обновляем UI для закрытой смены
+            const isToday = date === getCurrentDate();
+            if (isToday) {
+                parentDiv.innerHTML = `
+                    <div class="text-center" data-has-shift="false" data-date="${date}">
+                        <button type="button" class="btn btn-success btn-md w-100 open-shift-btn py-2" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#openShiftModal" 
+                                data-employee-id="${employeeId}" 
+                                data-employee-name="${shiftData.employee_name || ''}"
+                                data-date="${date}">
+                            <i class="fas fa-play me-2"></i> Открыть
+                        </button>
+                    </div>
+                `;
+            } else {
+                parentDiv.innerHTML = `
+                    <div class="text-center text-muted py-2">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <div class="small">Смена закрыта</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Обновляем счетчик открытых смен
         updateOpenShiftsCount();
     }
     
-    // Подсчет открытых смен
     function updateOpenShiftsCount() {
         const openShifts = document.querySelectorAll('.shift-open-cell');
         const countElement = document.getElementById('openShiftsCount');
@@ -434,7 +564,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Фильтрация сотрудников
+    function updateEmployeeAttributes() {
+        const cards = document.querySelectorAll('.employee-card');
+        cards.forEach(card => {
+            const hasOpenShift = card.querySelector('.shift-open-cell') !== null;
+            card.setAttribute('data-has-open-shift', hasOpenShift ? 'true' : 'false');
+        });
+        updateOpenShiftsCount();
+    }
+    
     function filterEmployees() {
         const searchTerm = document.getElementById('searchEmployee').value.toLowerCase();
         const filterStatus = document.getElementById('filterStatus').value;
@@ -443,7 +581,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         cards.forEach(card => {
             const employeeName = card.getAttribute('data-employee-name') || '';
-            // Обновляем атрибут перед фильтрацией
             const hasOpenShift = card.querySelector('.shift-open-cell') !== null;
             card.setAttribute('data-has-open-shift', hasOpenShift ? 'true' : 'false');
             
@@ -466,32 +603,278 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         
-        // Показываем сообщение если нет результатов
         const noResults = document.getElementById('noResults');
         if (noResults) {
             noResults.style.display = visibleCount === 0 ? 'block' : 'none';
         }
         
-        // Показываем/скрываем кнопку очистки поиска
         const clearBtn = document.getElementById('clearSearch');
         if (clearBtn) {
             clearBtn.style.display = searchTerm.length > 0 ? 'block' : 'none';
         }
     }
     
-    // Поиск сотрудников
+    // AJAX открытие смены
+    async function openShiftAjax(employeeId, date, startTime, employeeName) {
+        try {
+            const response = await fetch('/shifts/ajax/open-shift/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    employee_id: employeeId,
+                    date: date,
+                    start_time: startTime
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                // Показываем уведомление
+                showToast(data.message, 'success');
+                // Обновляем UI
+                updateShiftUI(employeeId, date, 'open', {
+                    shift_id: data.shift_id,
+                    start_time: data.start_time,
+                    employee_name: employeeName
+                });
+                updateEmployeeAttributes();
+                return true;
+            } else {
+                showToast(data.error || 'Ошибка при открытии смены', 'error');
+                return false;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('Ошибка сети при открытии смены', 'error');
+            return false;
+        }
+    }
+    
+    // AJAX закрытие смены
+    async function closeShiftAjax(shiftId, endDate, endTime, employeeId, date, employeeName) {
+        try {
+            const response = await fetch('/shifts/ajax/close-shift/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    shift_id: shiftId,
+                    end_date: endDate,
+                    end_time: endTime
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast(data.message, 'success');
+                updateShiftUI(employeeId, date, 'close', { employee_name: employeeName });
+                updateEmployeeAttributes();
+                return true;
+            } else {
+                showToast(data.error || 'Ошибка при закрытии смены', 'error');
+                return false;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('Ошибка сети при закрытии смены', 'error');
+            return false;
+        }
+    }
+    
+    // Функция для показа уведомлений
+    function showToast(message, type = 'success') {
+        // Создаем toast элемент
+        const toastContainer = document.getElementById('toastContainer') || (() => {
+            const container = document.createElement('div');
+            container.id = 'toastContainer';
+            container.style.position = 'fixed';
+            container.style.bottom = '20px';
+            container.style.right = '20px';
+            container.style.zIndex = '9999';
+            document.body.appendChild(container);
+            return container;
+        })();
+        
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0`;
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+        toast.style.marginTop = '10px';
+        toast.style.minWidth = '250px';
+        
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        toastContainer.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+        bsToast.show();
+        
+        toast.addEventListener('hidden.bs.toast', () => {
+            toast.remove();
+        });
+    }
+    
+    // Обработчики модальных окон
+    let currentOpenData = null;
+    let currentCloseData = null;
+    
+    const openModal = document.getElementById('openShiftModal');
+    if (openModal) {
+        openModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            if (!button) return;
+            
+            currentOpenData = {
+                employeeId: button.getAttribute('data-employee-id'),
+                employeeName: button.getAttribute('data-employee-name'),
+                date: button.getAttribute('data-date')
+            };
+            
+            document.getElementById('openEmployeeId').value = currentOpenData.employeeId;
+            document.getElementById('openEmployeeName').textContent = currentOpenData.employeeName;
+            document.getElementById('openDate').value = currentOpenData.date;
+            document.getElementById('openStartTime').value = getCurrentTime();
+        });
+        
+        // Обработка отправки формы открытия через AJAX
+        const openForm = document.getElementById('openShiftForm');
+        if (openForm) {
+            openForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const startTime = document.getElementById('openStartTime').value;
+                
+                const modal = bootstrap.Modal.getInstance(openModal);
+                const success = await openShiftAjax(
+                    currentOpenData.employeeId,
+                    currentOpenData.date,
+                    startTime,
+                    currentOpenData.employeeName
+                );
+                
+                if (success) {
+                    modal.hide();
+                }
+            });
+        }
+    }
+    
+    const closeModal = document.getElementById('closeShiftModal');
+    if (closeModal) {
+        closeModal.addEventListener('show.bs.modal', async function(event) {
+            const button = event.relatedTarget;
+            if (!button) return;
+            
+            currentCloseData = {
+                employeeId: button.getAttribute('data-employee-id'),
+                employeeName: button.getAttribute('data-employee-name'),
+                shiftId: button.getAttribute('data-shift-id'),
+                date: button.getAttribute('data-date')
+            };
+            
+            document.getElementById('closeEmployeeId').value = currentCloseData.employeeId;
+            document.getElementById('closeEmployeeName').textContent = currentCloseData.employeeName;
+            document.getElementById('closeShiftId').value = currentCloseData.shiftId;
+            
+            // Загружаем время начала смены
+            try {
+                const response = await fetch(`/shifts/ajax/get-shift-time/${currentCloseData.shiftId}/`);
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('shiftStartTime').textContent = data.start_time;
+                    // Также сохраняем дату начала смены
+                    document.getElementById('shiftStartDate').textContent = currentCloseData.date;
+                }
+            } catch (error) {
+                console.error('Error loading shift time:', error);
+            }
+            
+            const now = new Date();
+            const currentDate = getCurrentDate();
+            const currentTime = getCurrentTime();
+            
+            const endDateInput = document.getElementById('closeEndDate');
+            const endTimeInput = document.getElementById('closeEndTime');
+            
+            // Устанавливаем значения
+            endDateInput.value = currentDate;
+            endTimeInput.value = currentTime;
+            
+            // Устанавливаем ограничения
+            endDateInput.max = currentDate;
+            endDateInput.min = currentCloseData.date;
+            
+            // Валидация даты и времени
+            validateDateTime();
+            
+            // Добавляем обработчики событий
+            endDateInput.addEventListener('change', validateDateTime);
+            endTimeInput.addEventListener('change', validateDateTime);
+        });
+    }
+
+    // Функция валидации даты и времени
+    function validateDateTime() {
+        const endDateInput = document.getElementById('closeEndDate');
+        const endTimeInput = document.getElementById('closeEndTime');
+        const dateWarning = document.getElementById('dateWarning');
+        const warningMessage = document.getElementById('warningMessage');
+        const submitBtn = document.getElementById('submitCloseBtn');
+        
+        if (!endDateInput || !endTimeInput) return;
+        
+        const endDate = endDateInput.value;
+        const endTime = endTimeInput.value;
+        const startDate = currentCloseData?.date;
+        const startTime = document.getElementById('shiftStartTime')?.textContent || '00:00';
+        
+        if (!endDate || !endTime || !startDate) return;
+        
+        const endDateTime = new Date(`${endDate}T${endTime}`);
+        const startDateTime = new Date(`${startDate}T${startTime}`);
+        
+        const now = new Date();
+        const currentDate = getCurrentDateForCompare();
+        
+        if (endDateTime < startDateTime) {
+            dateWarning.style.display = 'block';
+            warningMessage.textContent = 'Время окончания не может быть раньше времени начала смены!';
+            submitBtn.disabled = true;
+        } else if (endDate > currentDate) {
+            dateWarning.style.display = 'block';
+            warningMessage.textContent = 'Дата окончания не может быть позже сегодняшнего дня!';
+            submitBtn.disabled = true;
+        } else {
+            dateWarning.style.display = 'none';
+            submitBtn.disabled = false;
+        }
+    }
+    
+    // Поиск и фильтрация
     const searchInput = document.getElementById('searchEmployee');
     if (searchInput) {
         searchInput.addEventListener('input', filterEmployees);
     }
     
-    // Фильтр по статусу
     const filterSelect = document.getElementById('filterStatus');
     if (filterSelect) {
         filterSelect.addEventListener('change', filterEmployees);
     }
     
-    // Кнопка очистки поиска
     const clearBtn = document.getElementById('clearSearch');
     if (clearBtn) {
         clearBtn.addEventListener('click', function() {
@@ -503,67 +886,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Обновляем атрибуты при загрузке страницы
-    updateOpenShiftsAttributes();
-    
-    // Модальное окно для открытия смены
-    const openModal = document.getElementById('openShiftModal');
-    if (openModal) {
-        openModal.addEventListener('show.bs.modal', function(event) {
-            const button = event.relatedTarget;
-            if (!button) return;
-            
-            const employeeId = button.getAttribute('data-employee-id');
-            const employeeName = button.getAttribute('data-employee-name');
-            const date = button.getAttribute('data-date');
-            
-            document.getElementById('openEmployeeId').value = employeeId;
-            document.getElementById('openEmployeeName').textContent = employeeName;
-            document.getElementById('openDate').value = date;
-            document.getElementById('openStartTime').value = getCurrentTime();
-        });
-    }
-    
-    // Модальное окно для закрытия смены
-    const closeModal = document.getElementById('closeShiftModal');
-    if (closeModal) {
-        closeModal.addEventListener('show.bs.modal', function(event) {
-            const button = event.relatedTarget;
-            if (!button) return;
-            
-            const employeeId = button.getAttribute('data-employee-id');
-            const employeeName = button.getAttribute('data-employee-name');
-            const shiftId = button.getAttribute('data-shift-id');
-            const date = button.getAttribute('data-date');
-            
-            document.getElementById('closeEmployeeId').value = employeeId;
-            document.getElementById('closeEmployeeName').textContent = employeeName;
-            document.getElementById('closeShiftId').value = shiftId;
-            document.getElementById('closeDate').value = date;
-            document.getElementById('closeEndTime').value = getCurrentTime();
-            
-            // Получаем время начала смены
-            if (shiftId) {
-                fetch(`/shifts/get-shift-time/${shiftId}/`)
-                    .then(response => response.json())
-                    .then(data => {
-                        document.getElementById('shiftStartTime').textContent = data.start_time;
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        document.getElementById('shiftStartTime').textContent = '--:--';
-                    });
-            }
-        });
-    }
-    
-    // Делаем всю карточку кликабельной
+    // Кликабельные карточки
     const clickableCards = document.querySelectorAll('.employee-card-clickable');
     clickableCards.forEach(card => {
         card.addEventListener('click', function(e) {
-            // Если клик был не по кнопке
             if (!e.target.closest('.open-shift-btn') && !e.target.closest('.close-shift-btn')) {
-                // Ищем кнопку внутри карточки для сегодняшней даты
                 const todayCard = this.querySelector('.bg-primary.bg-opacity-10');
                 if (todayCard) {
                     const openBtn = todayCard.querySelector('.open-shift-btn');
@@ -578,28 +905,41 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-    
-    // Обновляем счетчик и фильтр после закрытия/открытия смены
-    const openShiftForm = document.getElementById('openShiftForm');
-    const closeShiftForm = document.getElementById('closeShiftForm');
-    
-    if (openShiftForm) {
-        openShiftForm.addEventListener('submit', function() {
-            setTimeout(() => {
-                updateOpenShiftsAttributes();
-                filterEmployees();
-            }, 500);
+
+    // Обработка отправки формы закрытия через AJAX
+    const closeForm = document.getElementById('closeShiftForm');
+    if (closeForm) {
+        closeForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const endDate = document.getElementById('closeEndDate').value;
+            const endTime = document.getElementById('closeEndTime').value;
+            
+            if (!endDate || !endTime) {
+                showToast('Пожалуйста, укажите дату и время окончания смены', 'error');
+                return;
+            }
+            
+            const modal = bootstrap.Modal.getInstance(closeModal);
+            const success = await closeShiftAjax(
+                currentCloseData.shiftId,
+                endDate,
+                endTime,
+                currentCloseData.employeeId,
+                currentCloseData.date,
+                currentCloseData.employeeName
+            );
+            
+            if (success) {
+                modal.hide();
+            }
         });
     }
     
-    if (closeShiftForm) {
-        closeShiftForm.addEventListener('submit', function() {
-            setTimeout(() => {
-                updateOpenShiftsAttributes();
-                filterEmployees();
-            }, 500);
-        });
-    }
+    // Инициализация
+    updateOpenShiftsCount();
+    updateEmployeeAttributes();
+    filterEmployees();
 });
 </script>
 {% endblock %}

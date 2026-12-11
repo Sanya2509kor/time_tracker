@@ -3,184 +3,335 @@
 {% block title %}Мой кабинет{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h2 class="mb-4">Добро пожаловать, {{ employee.get_full_name }}!</h2>
+<div class="container-fluid px-0 px-md-3">
+    <!-- Приветствие с иконкой -->
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="rounded-circle bg-gradient-primary text-white d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+            <i class="fas fa-user fa-2x"></i>
+        </div>
+        <div>
+            <h2 class="mb-0 fs-3">Приветствую! 👋</h2>
+            <p class="text-muted mb-0 fs-5">{{ employee.get_full_name }}</p>
+        </div>
+    </div>
     
-    <!-- Текущий месяц -->
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0">{{ current_month }} {{ current_year }}</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="text-center">
-                                <h3>{{ total_hours }}</h3>
-                                <p class="text-muted">Отработано часов</p>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="text-center">
-                                <h3>{{ total_earned }} ₽</h3>
-                                <p class="text-muted">Начислено</p>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="text-center">
-                                <h3 class="text-danger">{{ total_deductions }} ₽</h3>
-                                <p class="text-muted">Списано</p>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="text-center">
-                                <h3 class="text-success">{{ net }} ₽</h3>
-                                <p class="text-muted">К выплате</p>
-                            </div>
-                        </div>
+    <!-- Текущий месяц - красивые карточки -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-3">
+                    <div class="rounded-circle bg-info bg-opacity-10 d-inline-flex p-3 mb-2">
+                        <i class="fas fa-clock fa-2x text-info"></i>
                     </div>
+                    <h3 class="mb-0 fs-2 fw-bold">{{ total_hours|floatformat:1 }}</h3>
+                    <p class="text-muted mb-0 small">Отработано часов</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-3">
+                    <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex p-3 mb-2">
+                        <i class="fas fa-ruble-sign fa-2x text-success"></i>
+                    </div>
+                    <h3 class="mb-0 fs-2 fw-bold">{{ total_earned|floatformat:0 }} ₽</h3>
+                    <p class="text-muted mb-0 small">Начислено</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-3">
+                    <div class="rounded-circle bg-danger bg-opacity-10 d-inline-flex p-3 mb-2">
+                        <i class="fas fa-minus-circle fa-2x text-danger"></i>
+                    </div>
+                    <h3 class="mb-0 fs-2 fw-bold">{{ total_deductions|floatformat:0 }} ₽</h3>
+                    <p class="text-muted mb-0 small">Списано</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-3">
+                    <div class="rounded-circle bg-warning bg-opacity-10 d-inline-flex p-3 mb-2">
+                        <i class="fas fa-hand-holding-usd fa-2x text-warning"></i>
+                    </div>
+                    <h3 class="mb-0 fs-2 fw-bold">{{ net|floatformat:0 }} ₽</h3>
+                    <p class="text-muted mb-0 small">К выплате</p>
                 </div>
             </div>
         </div>
     </div>
     
     <!-- Смены за текущий месяц -->
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">Смены за {{ current_month }}</h5>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Дата</th>
-                                    <th>Начало</th>
-                                    <th>Конец</th>
-                                    <th>Часы (с округлением)</th>
-                                    <th>Заработок</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for shift in current_month_shifts %}
-                                <tr>
-                                    <td>{{ shift.date|date:"d.m.Y" }}</td>
-                                    <td>{{ shift.start_time|time:"H:i"|default:"-" }}</td>
-                                    <td>{{ shift.end_time|time:"H:i"|default:"-" }}</td>
-                                    <td>
-                                        {% if shift.is_closed %}
-                                            {{ shift.hours_worked }}
-                                        {% else %}
-                                            <span class="badge bg-warning">Открыта</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>{{ shift.earnings|floatformat:2 }} ₽</td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="5" class="text-center">Нет смен за этот месяц</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-bottom-0 pt-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">
+                <i class="fas fa-calendar-alt text-primary me-2"></i>
+                Смены за {{ current_month }}
+            </h5>
+            <a href="{% url 'my_shifts' %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                <i class="fas fa-calendar-alt me-1"></i>
+                <span class="d-none d-sm-inline">Все смены</span>
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-3">Дата</th>
+                            <th>Начало</th>
+                            <th>Конец</th>
+                            <th>Часы</th>
+                            <th class="pe-3">Заработок</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for shift in current_month_shifts %}
+                        <tr>
+                            <td class="ps-3">
+                                <span class="fw-semibold">{{ shift.date|date:"d.m" }}</span>
+                                <small class="text-muted d-block">{{ shift.date|date:"D" }}</small>
+                            </td>
+                            <td>{{ shift.start_time|time:"H:i"|default:"—" }}</td>
+                            <td>{{ shift.end_time|time:"H:i"|default:"—" }}</td>
+                            <td>
+                                {% if shift.is_closed %}
+                                    <span class="badge bg-success rounded-pill px-3">{{ shift.hours_worked|floatformat:1 }} ч.</span>
+                                {% else %}
+                                    <span class="badge bg-warning rounded-pill px-3">Открыта</span>
+                                {% endif %}
+                            </td>
+                            <td class="pe-3 text-success fw-bold">
+                                {% if shift.is_closed %}
+                                    {{ shift.earnings|floatformat:0 }} ₽
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="fas fa-calendar-alt fa-2x mb-2 d-block"></i>
+                                Нет смен за этот месяц
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
     
     <!-- История по месяцам -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">История по месяцам</h5>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Месяц</th>
-                                    <th>Отработано часов</th>
-                                    <th>Начислено</th>
-                                    <th>Списано</th>
-                                    <th>Итого</th>
-                                    <th>Статус</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- В блоке истории по месяцам добавьте ссылку на детали -->
-                                {% for item in history %}
-                                <tr>
-                                    <td>{{ item.month_name }} {{ item.year }}</td>
-                                    <td>{{ item.hours }}</td>
-                                    <td>{{ item.earned }} ₽</td>
-                                    <td class="text-danger">{{ item.deductions }} ₽</td>
-                                    <td><strong>{{ item.net }} ₽</strong></td>
-                                    <td>
-                                        {% if item.paid %}
-                                            <span class="badge bg-success">Выплачено</span>
-                                        {% else %}
-                                            <span class="badge bg-secondary">Ожидает</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <a href="{% url 'my_shifts' %}?year={{ item.year }}&month={{ item.month }}" class="btn btn-sm btn-info">
-                                            <i class="fas fa-eye"></i> Детали
-                                        </a>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-bottom-0 pt-3">
+            <h5 class="mb-0 fw-bold">
+                <i class="fas fa-chart-line text-primary me-2"></i>
+                История по месяцам
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-3">Месяц</th>
+                            <th class="d-none d-md-table-cell text-center">Часы</th>
+                            <th class="text-center">Начислено</th>
+                            <th class="d-none d-md-table-cell text-center">Списано</th>
+                            <th class="text-center">Итого</th>
+                            <th class="pe-3 text-center">Детали</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in history %}
+                        <tr>
+                            <td class="ps-3">
+                                <span class="fw-semibold">{{ item.month_name }}</span>
+                                <small class="text-muted d-block d-md-none">{{ item.year }}</small>
+                                <span class="d-none d-md-inline text-muted ms-1">{{ item.year }}</span>
+                            </td>
+                            <td class="d-none d-md-table-cell text-center">
+                                <span class="badge bg-info rounded-pill px-3">{{ item.hours|floatformat:1 }} ч.</span>
+                            </td>
+                            <td class="text-center text-success fw-semibold">{{ item.earned|floatformat:0 }} ₽</td>
+                            <td class="d-none d-md-table-cell text-center text-danger">{{ item.deductions|floatformat:0 }} ₽</td>
+                            <td class="text-center">
+                                <strong class="fs-6">{{ item.net|floatformat:0 }} ₽</strong>
+                                {% if item.paid %}
+                                    <span class="badge bg-success rounded-pill ms-1">✓</span>
+                                {% endif %}
+                            </td>
+                            <td class="pe-3 text-center">
+                                <a href="{% url 'my_shifts' %}?year={{ item.year }}&month={{ item.month }}" class="btn btn-sm btn-outline-info rounded-circle" style="width: 32px; height: 32px;">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
     <!-- Последние списания -->
-    <div class="card mt-4">
-        <div class="card-header bg-danger text-white">
-            <h5 class="mb-0">Последние списания</h5>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom-0 pt-3">
+            <h5 class="mb-0 fw-bold">
+                <i class="fas fa-minus-circle text-danger me-2"></i>
+                Последние списания
+            </h5>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             {% if recent_deductions %}
             <div class="table-responsive">
-                <table class="table table-sm">
-                    <thead>
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
                         <tr>
-                            <th>Дата</th>
+                            <th class="ps-3">Дата</th>
                             <th>Тип</th>
-                            <th>Сумма</th>
-                            <th>За какой месяц</th>
+                            <th class="text-center">Сумма</th>
+                            <th class="pe-3 text-center">Период</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for deduction in recent_deductions %}
                         <tr>
-                            <td>{{ deduction.created_date|date:"d.m.Y" }}</a>
-                            <td>{{ deduction.get_type_display }}</a>
-                            <td class="text-danger">-{{ deduction.amount }} ₽</a>
-                            <td>{{ deduction.month }}.{{ deduction.year }}</a>
-                        </a>
+                            <td class="ps-3">
+                                <span class="fw-semibold">{{ deduction.created_date|date:"d.m" }}</span>
+                                <small class="text-muted d-block">{{ deduction.created_date|date:"D"|slice:":3" }}</small>
+                            </td>
+                            <td>
+                                <span class="badge {% if deduction.type == 'advance' %}bg-warning text-dark{% else %}bg-danger{% endif %} rounded-pill px-3">
+                                    {{ deduction.get_type_display }}
+                                </span>
+                            </td>
+                            <td class="text-center text-danger fw-bold">{{ deduction.amount|floatformat:0 }} ₽</td>
+                            <td class="pe-3 text-center">{{ deduction.month|stringformat:"02d" }}.{{ deduction.year }}</td>
+                        </tr>
                         {% endfor %}
                     </tbody>
-                </a>
+                </table>
             </div>
-            <div class="text-center mt-3">
-                <a href="{% url 'my_deductions' %}" class="btn btn-sm btn-outline-danger">
-                    <i class="fas fa-eye"></i> Все списания
+            <div class="text-center p-3 border-top">
+                <a href="{% url 'my_deductions' %}" class="btn btn-outline-danger rounded-pill px-4">
+                    <i class="fas fa-eye me-1"></i> Все списания
                 </a>
             </div>
             {% else %}
-            <p class="text-center text-muted mb-0">Нет списаний</p>
+            <div class="text-center py-5">
+                <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex p-3 mb-3">
+                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                </div>
+                <p class="text-muted mb-0">Нет списаний</p>
+            </div>
             {% endif %}
         </div>
     </div>
 </div>
+
+<style>
+    /* Градиент для аватара */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    /* Эффект поднятия при наведении */
+    .hover-lift {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+    }
+    
+    /* Анимация для кнопок */
+    .btn:active {
+        transform: scale(0.96);
+    }
+    
+    /* Мобильные стили */
+    @media (max-width: 768px) {
+        .rounded-circle.bg-gradient-primary {
+            width: 45px !important;
+            height: 45px !important;
+        }
+        
+        .rounded-circle.bg-gradient-primary i {
+            font-size: 1.2rem !important;
+        }
+        
+        h2 {
+            font-size: 1.3rem !important;
+        }
+        
+        .fs-5 {
+            font-size: 0.9rem !important;
+        }
+        
+        .card-header h5 {
+            font-size: 0.9rem;
+        }
+        
+        .table td, .table th {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.3rem;
+        }
+        
+        .badge {
+            font-size: 0.65rem;
+            padding: 3px 8px;
+        }
+        
+        .rounded-pill.px-3 {
+            padding-left: 8px !important;
+            padding-right: 8px !important;
+        }
+        
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+        }
+        
+        .rounded-circle {
+            width: 28px !important;
+            height: 28px !important;
+        }
+        
+        .rounded-circle i {
+            font-size: 0.7rem !important;
+        }
+    }
+    
+    /* Для очень маленьких экранов */
+    @media (max-width: 375px) {
+        .table td, .table th {
+            font-size: 0.7rem;
+            padding: 0.4rem 0.2rem;
+        }
+        
+        .badge {
+            font-size: 0.6rem;
+            padding: 2px 6px;
+        }
+        
+        .fs-2 {
+            font-size: 1.3rem !important;
+        }
+        
+        .rounded-circle.bg-opacity-10 {
+            width: 35px !important;
+            height: 35px !important;
+        }
+        
+        .rounded-circle.bg-opacity-10 i {
+            font-size: 1rem !important;
+        }
+    }
+</style>
 {% endblock %}

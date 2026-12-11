@@ -1,107 +1,200 @@
 {% extends 'base.html' %}
-
 {% block title %}Мои списания{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h2 class="mb-4">Мои списания</h2>
-    
+<div class="container py-3 py-md-4">
+
+    <h2 class="mb-3 mb-md-4 text-center text-md-start">Мои списания</h2>
+
     <!-- Фильтры -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="get" class="row g-3">
-                <div class="col-md-3">
-                    <label class="form-label">Год</label>
-                    <select name="year" class="form-select">
-                        {% for y in years %}
-                        <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Месяц</label>
-                    <select name="month" class="form-select">
-                        <option value="">Все</option>
-                        {% for m, name in months %}
-                        <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>{{ name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">&nbsp;</label>
-                    <button type="submit" class="btn btn-primary w-100">Применить фильтр</button>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">&nbsp;</label>
-                    <a href="{% url 'my_deductions' %}" class="btn btn-secondary w-100">Сбросить</a>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="get">
+                <div class="row g-2 g-md-3">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small">Год</label>
+                        <select name="year" class="form-select form-select-sm">
+                            {% for y in years %}
+                            <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small">Месяц</label>
+                        <select name="month" class="form-select form-select-sm">
+                            <option value="">Все</option>
+                            {% for m, name in months %}
+                            <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3 mt-2 mt-md-0">
+                        <label class="form-label small d-none d-md-block">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-filter me-1"></i> Применить
+                        </button>
+                    </div>
+                    <div class="col-6 col-md-3 mt-2 mt-md-0">
+                        <label class="form-label small d-none d-md-block">&nbsp;</label>
+                        <a href="{% url 'my_deductions' %}" class="btn btn-secondary btn-sm w-100">
+                            <i class="fas fa-undo me-1"></i> Сбросить
+                        </a>
+                    </div>
                 </div>
             </form>
         </div>
     </div>
-    
+
     <!-- Общая сумма -->
     <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card bg-danger text-white">
-                <div class="card-body text-center">
-                    <h5>Общая сумма списаний</h5>
-                    <h3>{{ total_deductions }} ₽</h3>
+        <div class="col-12">
+            <div class="card bg-danger text-white shadow-sm h-100">
+                <div class="card-body text-center p-3">
+                    <h5 class="mb-1">Общая сумма списаний</h5>
+                    <h3 class="mb-0">{{ total_deductions|floatformat:0 }} ₽</h3>
                 </div>
             </div>
         </div>
     </div>
-    
-    <!-- Таблица списаний -->
-    <div class="card">
+
+    <!-- Десктопная версия — таблица -->
+    <div class="card shadow-sm d-none d-md-block">
         <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Список списаний</h5>
+            <h5 class="mb-0 fs-6">Список списаний</h5>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             {% if deductions %}
             <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead>
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-light">
                         <tr>
-                            <th>Дата списания</th>
+                            <th class="ps-3">Дата списания</th>
                             <th>Тип</th>
-                            <th>Сумма</th>
+                            <th class="text-end">Сумма</th>
                             <th>Описание</th>
-                            <th>Период списания</th>
+                            <th class="pe-3">Период</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for deduction in deductions %}
                         <tr>
-                            <td>{{ deduction.created_date|date:"d.m.Y" }}</a>
-                            <td>{{ deduction.get_type_display }}</a>
-                            <td class="text-danger">-{{ deduction.amount }} ₽</a>
-                            <td>{{ deduction.description|default:"-"|truncatechars:50 }}</a>
-                            <td>{{ deduction.created_date|date:"d.m.Y" }}</td>
-                         </a>
+                            <td class="ps-3 text-nowrap">{{ deduction.created_date|date:"d.m.Y" }}</td>
+                            <td class="text-nowrap">{{ deduction.get_type_display }}</td>
+                            <td class="text-end text-danger fw-bold">-{{ deduction.amount|floatformat:0 }} ₽</td>
+                            <td>{{ deduction.description|default:"—"|truncatechars:60 }}</td>
+                            <td class="pe-3 text-nowrap">{{ deduction.month|stringformat:"02d" }}.{{ deduction.year }}</td>
+                        </tr>
                         {% endfor %}
                     </tbody>
-                    <tfoot class="table-secondary">
+                    <tfoot class="table-secondary fw-bold">
                         <tr>
-                            <th colspan="2">Итого:</th>
-                            <th class="text-danger">-{{ total_deductions }} ₽</th>
+                            <th class="ps-3" colspan="2">Итого:</th>
+                            <th class="text-end text-danger">-{{ total_deductions|floatformat:0 }} ₽</th>
                             <th colspan="2"></th>
-                         </a>
+                        </tr>
                     </tfoot>
-                </a>
+                </table>
             </div>
             {% else %}
-            <div class="alert alert-success text-center">
-                <i class="fas fa-check-circle"></i> Нет списаний за выбранный период
+            <div class="text-center py-5">
+                <i class="fas fa-check-circle fa-3x text-success mb-3 d-block"></i>
+                <p class="text-muted">Нет списаний за выбранный период</p>
             </div>
             {% endif %}
         </div>
     </div>
-    
-    <!-- Информация -->
-    <div class="alert alert-info mt-4">
-        <i class="fas fa-info-circle"></i>
-        <strong>Примечание:</strong> Списания применяются к зарплате за тот месяц, который указан в колонке "Период списания".
-        Дата списания - это день, когда было добавлено списание в систему.
+
+    <!-- Мобильная версия — карточки -->
+    <div class="d-md-none">
+        {% if deductions %}
+        <div class="row g-3">
+            {% for deduction in deductions %}
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <span class="badge {% if deduction.type == 'advance' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ deduction.get_type_display }}
+                                </span>
+                                <span class="badge bg-secondary ms-1">{{ deduction.created_date|date:"d.m.Y" }}</span>
+                            </div>
+                            <div class="text-danger fw-bold fs-5">
+                                -{{ deduction.amount|floatformat:0 }} ₽
+                            </div>
+                        </div>
+                        
+                        <div class="bg-light rounded-3 p-3 mb-2">
+                            <small class="text-muted">Описание:</small>
+                            <div>{{ deduction.description|default:"—" }}</div>
+                        </div>
+                        
+                        <div class="bg-light rounded-3 p-3">
+                            <small class="text-muted">Период списания:</small>
+                            <div class="fw-bold">{{ deduction.month|stringformat:"02d" }}.{{ deduction.year }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Итого на мобильных -->
+            <div class="col-12">
+                <div class="card bg-danger text-white shadow-sm">
+                    <div class="card-body text-center p-3">
+                        <small class="d-block">Общая сумма списаний</small>
+                        <h4 class="mb-0">{{ total_deductions|floatformat:0 }} ₽</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <p class="text-muted">Нет списаний за выбранный период</p>
+            </div>
+        </div>
+        {% endif %}
     </div>
+
+    <!-- Примечание -->
+    <div class="alert alert-info mt-4">
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>Примечание:</strong> Списания применяются к зарплате за тот месяц, который указан в колонке «Период списания».
+        <hr class="my-2">
+        <small class="text-muted">Дата списания — это день, когда списание было добавлено в систему.</small>
+    </div>
+
 </div>
+
+<style>
+    @media (max-width: 768px) {
+        h2 { font-size: 1.35rem; }
+        
+        .card-body { padding: 1rem !important; }
+        
+        .form-label { font-size: 0.8rem; margin-bottom: 4px; }
+        
+        .form-select-sm, .form-control-sm {
+            font-size: 0.95rem;
+            min-height: 40px;
+        }
+        
+        .btn-sm { min-height: 40px; }
+        
+        .fs-5 { font-size: 1.15rem !important; }
+        
+        .badge { font-size: 0.75rem; }
+    }
+
+    @media (max-width: 480px) {
+        .fs-5 { font-size: 1.05rem !important; }
+    }
+
+    .card:active {
+        transform: scale(0.985);
+        transition: transform 0.1s ease;
+    }
+</style>
 {% endblock %}

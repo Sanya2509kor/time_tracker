@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load custom_filters %}
-
 {% block title %}Финансовый отчет{% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="container py-3 py-md-4">
+
     <h2 class="mb-4">Финансовый отчет</h2>
-    
+
     <!-- Форма фильтрации -->
     <div class="card mb-4">
         <div class="card-header">
@@ -15,13 +15,13 @@
         <div class="card-body">
             <form method="get" class="row g-3">
                 {% for field in form %}
-                <div class="col-md-4">
+                <div class="col-12 col-md-4">
                     <label class="form-label">{{ field.label }}</label>
                     {{ field }}
                 </div>
                 {% endfor %}
-                <div class="col-md-12">
-                    <button type="submit" class="btn btn-primary">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary me-2">
                         <i class="fas fa-chart-line"></i> Показать отчет
                     </button>
                     <a href="{% url 'financial_report' %}" class="btn btn-secondary">
@@ -31,90 +31,123 @@
             </form>
         </div>
     </div>
-    
+
+    <!-- Статистика по месяцам -->
+    {% if monthly_stats %}
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Статистика по месяцам</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Месяц</th>
+                            <th class="text-end">Начислено</th>
+                            <th class="text-end">Списано</th>
+                            <th class="text-end">Выплачено</th>
+                            <th class="text-end">К выплате</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for month in monthly_stats %}
+                        <tr>
+                            <td><strong>{{ month.month }}</strong></td>
+                            <td class="text-end text-success">{{ month.earned|floatformat:0 }} ₽</td>
+                            <td class="text-end text-danger">-{{ month.deductions|floatformat:0 }} ₽</td>
+                            <td class="text-end">{{ month.paid|floatformat:0 }} ₽</td>
+                            <td class="text-end fw-bold {% if month.balance > 0 %}text-success{% elif month.balance < 0 %}text-danger{% endif %}">
+                                {{ month.balance|floatformat:0 }} ₽
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Общая статистика -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card bg-success text-white">
-                <div class="card-body">
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center">
                     <h5 class="card-title">Начислено</h5>
-                    <h3>{{ total_earned }} ₽</h3>
+                    <h3 class="mb-0">{{ total_earned|floatformat:0 }} ₽</h3>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body">
+        <div class="col-12 col-sm-6 col-md-3">
+            <div class="card bg-danger text-white h-100">
+                <div class="card-body text-center">
                     <h5 class="card-title">Списано</h5>
-                    <h3>{{ total_deductions }} ₽</h3>
+                    <h3 class="mb-0">{{ total_deductions|floatformat:0 }} ₽</h3>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-info text-white">
-                <div class="card-body">
+        <div class="col-12 col-sm-6 col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center">
                     <h5 class="card-title">Выплачено</h5>
-                    <h3>{{ total_paid }} ₽</h3>
+                    <h3 class="mb-0">{{ total_paid|floatformat:0 }} ₽</h3>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-dark">
-                <div class="card-body">
-                    <h5 class="card-title">Сумма к выплате</h5>
-                    <h3>{{ balance }} ₽</h3>
+        <div class="col-12 col-sm-6 col-md-3">
+            <div class="card bg-warning text-dark h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">К выплате</h5>
+                    <h3 class="mb-0">{{ balance|floatformat:0 }} ₽</h3>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Детализация по сотрудникам -->
     <div class="card">
         <div class="card-header bg-primary text-white">
             <h5 class="mb-0">Детализация по сотрудникам</h5>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead>
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-dark">
                         <tr>
                             <th>Сотрудник</th>
-                            <th>Смен</th>
-                            <th>Начислено</th>
-                            <th>Списано</th>
-                            <th>Выплачено</th>
-                            <th>Баланс</th>
+                            <th class="text-center">Смен</th>
+                            <th class="text-end">Начислено</th>
+                            <th class="text-end">Списано</th>
+                            <th class="text-end">Выплачено</th>
+                            <th class="text-end">Баланс</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for data in employees_data %}
                         <tr>
-                            <td>{{ data.employee.get_full_name }}</a></td>
-                            <td class="text-center">{{ data.shifts_count }}</a></td>
-                            <td class="text-success">{{ data.earned }} ₽</a></td>
-                            <td class="text-danger">{{ data.deductions }} ₽</a></td>
-                            <td>{{ data.paid }} ₽</a></td>
-                            <td>
-                                {% if data.balance > 0 %}
-                                    <span class="text-success">{{ data.balance }} ₽</span>
-                                {% elif data.balance < 0 %}
-                                    <span class="text-danger">{{ data.balance }} ₽</span>
-                                {% else %}
-                                    {{ data.balance }} ₽
-                                {% endif %}
-                             </a>
-                         </a>
+                            <td><strong>{{ data.employee.get_full_name }}</strong></td>
+                            <td class="text-center">{{ data.shifts_count }}</td>
+                            <td class="text-end text-success fw-bold">{{ data.earned|floatformat:0 }} ₽</td>
+                            <td class="text-end text-danger">{{ data.deductions|floatformat:0 }} ₽</td>
+                            <td class="text-end">{{ data.paid|floatformat:0 }} ₽</td>
+                            <td class="text-end fw-bold {% if data.balance > 0 %}text-success{% elif data.balance < 0 %}text-danger{% endif %}">
+                                {{ data.balance|floatformat:0 }} ₽
+                            </td>
+                        </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6" class="text-center">Нет данных за выбранный период</a>
-                         </a>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <i class="fas fa-info-circle"></i> Нет данных за выбранный период
+                            </td>
+                        </tr>
                         {% endfor %}
                     </tbody>
-                </a>
+                </table>
             </div>
         </div>
     </div>
-    
+
     <!-- Период отчета -->
     {% if date_from or date_to %}
     <div class="alert alert-info mt-4">
@@ -124,5 +157,13 @@
         {% if date_to %} по {{ date_to|date:"d.m.Y" }}{% endif %}
     </div>
     {% endif %}
+
 </div>
+
+<style>
+    @media (max-width: 768px) {
+        h2 { font-size: 1.4rem; }
+        .table th, .table td { font-size: 0.95rem; padding: 0.7rem 0.5rem; }
+    }
+</style>
 {% endblock %}

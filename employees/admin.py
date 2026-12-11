@@ -13,7 +13,7 @@ class EmployeeInline(admin.StackedInline):
             'fields': ('first_name', 'last_name', 'phone', 'email')
         }),
         ('Рабочая информация', {
-            'fields': ('hourly_rate', 'is_manager', 'is_admin', 'calendar_days')
+            'fields': ('hourly_rate', 'is_manager', 'is_admin')
         }),
     )
 

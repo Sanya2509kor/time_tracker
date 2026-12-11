@@ -3,32 +3,96 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="container py-3 py-md-4">
     <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h4 class="mb-0">{{ title }}</h4>
+        <div class="col-12 col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0 fs-5 fs-md-4">{{ title }}</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-3 p-md-4">
                     <form method="post">
                         {% csrf_token %}
                         
-                        {% for field in form %}
+                        <!-- Сотрудник -->
                         <div class="mb-3">
-                            <label class="form-label">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.errors %}
-                                <div class="alert alert-danger mt-1">
-                                    {{ field.errors }}
+                            <label class="form-label small fw-bold">{{ form.employee.label }}</label>
+                            {{ form.employee }}
+                            {% if form.employee.errors %}
+                                <div class="alert alert-danger mt-1 py-2 small">
+                                    {{ form.employee.errors }}
                                 </div>
                             {% endif %}
                         </div>
-                        {% endfor %}
                         
-                        <div class="d-flex justify-content-between">
-                            <a href="{% url 'shift_list' %}" class="btn btn-secondary">Отмена</a>
-                            <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <div class="row g-2 g-md-3">
+                            <div class="col-12 col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">{{ form.date.label }}</label>
+                                    {{ form.date }}
+                                    {% if form.date.errors %}
+                                        <div class="alert alert-danger mt-1 py-2 small">
+                                            {{ form.date.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">{{ form.end_date.label }}</label>
+                                    {{ form.end_date }}
+                                    <small class="text-muted d-block mt-1 small">{{ form.end_date.help_text }}</small>
+                                    {% if form.end_date.errors %}
+                                        <div class="alert alert-danger mt-1 py-2 small">
+                                            {{ form.end_date.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-2 g-md-3">
+                            <div class="col-12 col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">{{ form.start_time.label }}</label>
+                                    {{ form.start_time }}
+                                    {% if form.start_time.errors %}
+                                        <div class="alert alert-danger mt-1 py-2 small">
+                                            {{ form.start_time.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">{{ form.end_time.label }}</label>
+                                    {{ form.end_time }}
+                                    {% if form.end_time.errors %}
+                                        <div class="alert alert-danger mt-1 py-2 small">
+                                            {{ form.end_time.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.is_closed }}
+                            <label class="form-check-label small">{{ form.is_closed.label }}</label>
+                            {% if form.is_closed.errors %}
+                                <div class="alert alert-danger mt-1 py-2 small">
+                                    {{ form.is_closed.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex gap-2 justify-content-between mt-4">
+                            <a href="{% url 'shift_list' %}" class="btn btn-secondary flex-grow-1">
+                                <i class="fas fa-times me-1"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="fas fa-save me-1"></i> Сохранить
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -36,4 +100,160 @@
         </div>
     </div>
 </div>
+
+<style>
+    /* Мобильные стили */
+    @media (max-width: 768px) {
+        .card-header {
+            padding: 15px 20px;
+        }
+        
+        .card-header h4 {
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        .card-body {
+            padding: 20px 16px !important;
+        }
+        
+        /* Поля формы */
+        .form-label {
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+        }
+        
+        .form-control, .form-select {
+            font-size: 16px;
+            padding: 10px 12px;
+            min-height: 44px;
+            border-radius: 8px;
+        }
+        
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+        }
+        
+        .form-check-label {
+            font-size: 0.8rem;
+            padding-left: 8px;
+        }
+        
+        /* Кнопки */
+        .btn {
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .gap-2 {
+            gap: 12px !important;
+        }
+        
+        /* Сообщения об ошибках */
+        .alert {
+            padding: 8px 12px;
+            font-size: 0.7rem;
+            border-radius: 8px;
+        }
+        
+        /* Подсказки */
+        .text-muted.small {
+            font-size: 0.65rem;
+        }
+    }
+    
+    /* Для очень маленьких экранов */
+    @media (max-width: 375px) {
+        .card-body {
+            padding: 16px 12px !important;
+        }
+        
+        .form-control, .form-select {
+            padding: 8px 10px;
+            font-size: 14px;
+            min-height: 40px;
+        }
+        
+        .btn {
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            min-height: 40px;
+        }
+        
+        .form-label {
+            font-size: 0.7rem;
+        }
+        
+        .form-check-label {
+            font-size: 0.75rem;
+        }
+    }
+    
+    /* Анимация для кнопок */
+    .btn:active {
+        transform: scale(0.97);
+        transition: transform 0.05s;
+    }
+    
+    /* Улучшаем фокус на полях */
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    
+    /* Улучшаем select на мобильных */
+    select.form-select {
+        background-position: right 0.75rem center;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Автоматическое копирование даты начала в дату окончания, если она не заполнена
+    const dateInput = document.getElementById('id_date');
+    const endDateInput = document.getElementById('id_end_date');
+    
+    if (dateInput && endDateInput) {
+        dateInput.addEventListener('change', function() {
+            if (!endDateInput.value) {
+                endDateInput.value = this.value;
+            }
+        });
+    }
+    
+    // Валидация на клиенте
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const date = dateInput ? dateInput.value : null;
+            const endDate = endDateInput ? endDateInput.value : null;
+            const startTime = document.getElementById('id_start_time') ? document.getElementById('id_start_time').value : null;
+            const endTime = document.getElementById('id_end_time') ? document.getElementById('id_end_time').value : null;
+            
+            if (date && endDate && endDate < date) {
+                e.preventDefault();
+                alert('Дата окончания не может быть раньше даты начала!');
+                return false;
+            }
+            
+            if (startTime && endTime && date && endDate) {
+                const startDateTime = new Date(`${date}T${startTime}`);
+                let endDateTime = new Date(`${endDate}T${endTime}`);
+                
+                if (endDateTime <= startDateTime) {
+                    e.preventDefault();
+                    alert('Время окончания должно быть позже времени начала!');
+                    return false;
+                }
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

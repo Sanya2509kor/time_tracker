@@ -5,7 +5,7 @@ import datetime  # <-- Импортируем модуль целиком
 class Deduction(models.Model):
     DEDUCTION_TYPES = [
         ('advance', 'Аванс'),
-        ('penalty', 'Штраф/Списание'),
+        ('penalty', 'Списание'),
         ('other', 'Прочее'),
     ]
     

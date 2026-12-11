@@ -2,11 +2,12 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
     <title>{% block title %}Учет рабочего времени{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
+        /* Базовые стили (без изменений) */
         .sidebar {
             min-height: 100vh;
             background-color: #343a40;
@@ -79,10 +80,11 @@
             background: #343a40;
             color: white;
             border: none;
-            border-radius: 5px;
-            padding: 10px 15px;
+            border-radius: 8px;
+            padding: 12px 16px;
             font-size: 20px;
             cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
         
         /* Оверлей для мобильного меню */
@@ -137,28 +139,49 @@
             /* Улучшаем читаемость текста */
             body {
                 font-size: 16px;
+                line-height: 1.5;
             }
             
             /* Делаем кнопки больше для удобства нажатия */
             .btn {
-                padding: 10px 15px;
+                padding: 12px 16px;
                 font-size: 16px;
-                min-height: 44px;
+                min-height: 48px;
+                border-radius: 10px;
             }
             
             .btn-sm {
-                padding: 8px 12px;
+                padding: 10px 14px;
                 font-size: 14px;
+                min-height: 44px;
+            }
+            
+            .btn-lg {
+                padding: 14px 20px;
+                font-size: 18px;
+                min-height: 52px;
             }
             
             /* Увеличиваем отступы между элементами */
             .card {
                 margin-bottom: 15px;
+                border-radius: 12px;
+            }
+            
+            .card-body {
+                padding: 16px;
             }
             
             /* Улучшаем таблицы для мобильных */
             .table-responsive {
                 font-size: 14px;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 10px;
+            }
+            
+            .table td, .table th {
+                padding: 12px 8px;
+                white-space: nowrap;
             }
             
             /* Увеличиваем размер иконок */
@@ -169,8 +192,15 @@
             /* Улучшаем формы на мобильных */
             .form-control, .form-select {
                 font-size: 16px;
-                padding: 10px 12px;
-                min-height: 44px;
+                padding: 12px 14px;
+                min-height: 48px;
+                border-radius: 10px;
+            }
+            
+            label {
+                font-size: 14px;
+                margin-bottom: 6px;
+                font-weight: 500;
             }
             
             /* Увеличиваем модальные окна для мобильных */
@@ -178,8 +208,16 @@
                 margin: 10px;
             }
             
+            .modal-content {
+                border-radius: 16px;
+            }
+            
             .modal-body {
                 padding: 20px;
+            }
+            
+            .modal-header, .modal-footer {
+                padding: 15px;
             }
             
             /* Улучшаем навигацию */
@@ -208,6 +246,66 @@
             .alert {
                 padding: 15px;
                 font-size: 14px;
+                border-radius: 10px;
+            }
+            
+            /* Улучшаем карточки отчетов */
+            .card-header h5, .card-header h6 {
+                font-size: 1rem;
+            }
+            
+            /* Улучшаем пагинацию */
+            .pagination {
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+            
+            .pagination .page-link {
+                padding: 10px 14px;
+                min-width: 44px;
+                text-align: center;
+                border-radius: 8px;
+            }
+            
+            /* Улучшаем фильтры */
+            .row.g-3 > [class*="col-"] {
+                margin-bottom: 10px;
+            }
+            
+            /* Улучшаем табы и навигацию */
+            .nav-tabs .nav-link {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+            
+            /* Улучшаем выпадающие списки */
+            .dropdown-menu {
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }
+            
+            /* Улучшаем чекбоксы и радио кнопки */
+            .form-check-input {
+                width: 20px;
+                height: 20px;
+                margin-top: 2px;
+            }
+            
+            .form-check-label {
+                padding-left: 8px;
+                font-size: 15px;
+            }
+            
+            /* Улучшаем прогресс-бары */
+            .progress {
+                height: 8px;
+                border-radius: 4px;
+            }
+            
+            /* Улучшаем тултипы */
+            .tooltip-inner {
+                font-size: 12px;
+                padding: 6px 10px;
             }
         }
         
@@ -239,7 +337,103 @@
             
             button:active,
             .btn:active {
-                transform: scale(0.98);
+                transform: scale(0.97);
+                transition: transform 0.05s;
+            }
+        }
+
+        /* Дополнительные мобильные улучшения */
+        @media (max-width: 768px) {
+            /* Улучшаем скролл таблиц */
+            .table-responsive {
+                -webkit-overflow-scrolling: touch;
+                margin-bottom: 15px;
+            }
+            
+            /* Увеличиваем отступы в модальных окнах */
+            .modal-body {
+                padding: 20px 15px;
+            }
+            
+            /* Улучшаем читаемость мелких текстов */
+            .text-muted, small, .small {
+                font-size: 0.85rem;
+            }
+            
+            /* Адаптивные фильтры */
+            .filters-row .col-md-3 {
+                margin-bottom: 10px;
+            }
+            
+            /* Улучшаем карточки сотрудников */
+            .employee-list .card {
+                margin-bottom: 10px;
+            }
+            
+            /* Увеличиваем области клика в таблицах */
+            .table td, .table th {
+                padding: 12px 8px;
+            }
+            
+            /* Улучшаем отображение бейджей */
+            .badge {
+                font-size: 0.75rem;
+                padding: 5px 10px;
+                border-radius: 6px;
+            }
+            
+            /* Улучшаем вкладки */
+            .nav-pills .nav-link {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+            
+            /* Улучшаем грид карточек */
+            .row.g-3 {
+                --bs-gutter-y: 12px;
+            }
+        }
+
+        /* Для очень маленьких экранов (iPhone SE и меньше) */
+        @media (max-width: 375px) {
+            .table td, .table th {
+                padding: 8px 4px;
+                font-size: 0.75rem;
+            }
+            
+            .btn-sm {
+                padding: 8px 10px;
+                font-size: 0.75rem;
+            }
+            
+            h2, .h2 {
+                font-size: 1.3rem;
+            }
+            
+            h3, .h3 {
+                font-size: 1.1rem;
+            }
+            
+            .card-header h5, .card-header h6 {
+                font-size: 0.85rem;
+            }
+            
+            .content {
+                padding: 12px 8px;
+            }
+        }
+        
+        /* Для экранов с вырезом (notch) */
+        @supports (padding: max(0px)) {
+            @media (max-width: 768px) {
+                .mobile-menu-toggle {
+                    top: max(10px, env(safe-area-inset-top));
+                    left: max(10px, env(safe-area-inset-left));
+                }
+                
+                .sidebar {
+                    padding-top: env(safe-area-inset-top);
+                }
             }
         }
     </style>
@@ -265,7 +459,7 @@
                         <small>{{ user.employee.get_role }}</small>
                     </div>
                     <ul class="nav flex-column">
-                        <!-- Административные функции (только для админов) -->
+                        <!-- Административные функции (только для управляющего) -->
                         {% if user.employee.is_admin %}
                         <li class="nav-item">
                             <a class="nav-link {% if 'shift_calendar' in request.path %}active{% endif %}" href="{% url 'shift_calendar' %}">
@@ -307,10 +501,15 @@
                             <hr class="nav-divider">
                         </li>
                         {% elif user.employee.is_manager %}
-                        <!-- Функции менеджера -->
+                        <!-- Функции админа -->
                         <li class="nav-item">
                             <a class="nav-link {% if 'shift_calendar' in request.path %}active{% endif %}" href="{% url 'shift_calendar' %}">
                                 <i class="fas fa-clock"></i> Учет смен
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'end_of_shift_report' %}">
+                                <i class="fas fa-chart-line"></i> Отчет конца смены
                             </a>
                         </li>
                         <li class="nav-item">
@@ -369,6 +568,7 @@
                     {% if messages %}
                         {% for message in messages %}
                             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
                                 {{ message }}
                                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                             </div>
@@ -394,7 +594,8 @@
             
             if (mobileToggle && sidebar && overlay) {
                 // Открытие меню
-                mobileToggle.addEventListener('click', function() {
+                mobileToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
                     sidebar.classList.add('open');
                     overlay.classList.add('active');
                     document.body.style.overflow = 'hidden';
@@ -407,15 +608,27 @@
                     document.body.style.overflow = '';
                 });
                 
-                // Закрытие меню при клике на ссылку
-                const sidebarLinks = sidebar.querySelectorAll('a');
+                // НЕ закрываем меню при клике на ссылки с dropdown
+                // Закрываем только при клике на обычные ссылки
+                const sidebarLinks = sidebar.querySelectorAll('a:not(.dropdown-toggle), button:not(.dropdown-toggle)');
                 sidebarLinks.forEach(link => {
                     link.addEventListener('click', function() {
                         if (window.innerWidth <= 768) {
-                            sidebar.classList.remove('open');
-                            overlay.classList.remove('active');
-                            document.body.style.overflow = '';
+                            setTimeout(() => {
+                                sidebar.classList.remove('open');
+                                overlay.classList.remove('active');
+                                document.body.style.overflow = '';
+                            }, 300);
                         }
+                    });
+                });
+                
+                // Для dropdown-toggle не закрываем меню
+                const dropdownToggles = sidebar.querySelectorAll('.dropdown-toggle');
+                dropdownToggles.forEach(toggle => {
+                    toggle.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        // Не закрываем sidebar
                     });
                 });
             }
@@ -426,14 +639,27 @@
             
             document.addEventListener('touchstart', function(e) {
                 touchStartX = e.changedTouches[0].screenX;
-            });
+            }, { passive: true });
             
             document.addEventListener('touchend', function(e) {
                 touchEndX = e.changedTouches[0].screenX;
-                if (touchEndX < touchStartX - 50 && sidebar.classList.contains('open')) {
+                const sidebar = document.getElementById('sidebar');
+                if (touchEndX < touchStartX - 50 && sidebar && sidebar.classList.contains('open')) {
                     sidebar.classList.remove('open');
-                    overlay.classList.remove('active');
+                    document.getElementById('sidebarOverlay').classList.remove('active');
                     document.body.style.overflow = '';
+                }
+            });
+            
+            // Закрытие меню при нажатии на ESC
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const sidebar = document.getElementById('sidebar');
+                    if (sidebar && sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('open');
+                        document.getElementById('sidebarOverlay').classList.remove('active');
+                        document.body.style.overflow = '';
+                    }
                 }
             });
         });

@@ -1,71 +1,289 @@
 {% extends 'base.html' %}
-
 {% block title %}Списания{% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>
-            Списания 
+<div class="container py-3 py-md-4">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center align-items-md-center mb-4 gap-2">
+        <h2 class="mb-0 text-center text-md-start">
+            Списания
             {% if employee %}
-            - {{ employee.get_full_name }}
+                <span class="text-muted fs-6">- {{ employee.get_full_name }}</span>
             {% endif %}
         </h2>
+        
         {% if user.employee.is_admin or user.employee.is_manager %}
-        <a href="{% if employee %}{% url 'deduction_create' employee.id %}{% else %}{% url 'deduction_create' %}{% endif %}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Добавить списание
-        </a>
+            <a href="{% if employee %}{% url 'deduction_create' employee.id %}{% else %}{% url 'deduction_create' %}{% endif %}" 
+               class="btn btn-primary w-100 w-md-auto">
+                <i class="fas fa-plus me-1"></i> Добавить списание
+            </a>
         {% endif %}
     </div>
-    
-    <!-- Остальной код таблицы -->
-    <div class="table-responsive">
-        <table class="table table-striped table-hover">
-            <thead>
-                <tr>
-                    <th>Дата списания</th>
-                    <th>День/Месяц</th>
-                    {% if not employee %}
-                    <th>Сотрудник</th>
-                    {% endif %}
-                    <th>Тип</th>
-                    <th>Сумма</th>
-                    <th>Описание</th>
-                    <th>Период списания</th>
-                    {% if user.employee.is_admin %}
-                    <th>Действия</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for deduction in deductions %}
-                <tr>
-                    <td>{{ deduction.created_date|date:"d.m.Y" }}</td>
-                    <td>{{ deduction.created_date|date:"d.m" }}</td>
-                    {% if not employee %}
-                    <td>{{ deduction.employee.get_full_name }}</td>
-                    {% endif %}
-                    <td>{{ deduction.get_type_display }}</td>
-                    <td class="text-danger">-{{ deduction.amount }} ₽</a>
-                    <td>{{ deduction.description|default:"-"|truncatechars:50 }}</a>
-                    <td>{{ deduction.month|stringformat:"02d" }}.{{ deduction.year }}</a>
-                    {% if user.employee.is_admin %}
-                    <td>
-                        <a href="{% url 'deduction_delete' deduction.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить списание?')">
-                            <i class="fas fa-trash"></i>
+
+    <!-- Фильтры -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="get" class="row g-2 g-md-3">
+                <div class="col-6 col-md-2">
+                    <label class="form-label small">Год</label>
+                    <select name="year" class="form-select form-select-sm">
+                        <option value="">Все годы</option>
+                        {% for y in years %}
+                        <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small">Месяц</label>
+                    <select name="month" class="form-select form-select-sm">
+                        <option value="">Все месяцы</option>
+                        {% for m, name in months %}
+                        <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small">Дата от</label>
+                    <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small">Дата до</label>
+                    <input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to }}">
+                </div>
+                <div class="col-12 col-md-2 d-flex align-items-end">
+                    <div class="d-flex gap-2 w-100">
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                            <i class="fas fa-search me-1"></i> Поиск
+                        </button>
+                        <a href="{% url 'deduction_list' %}" class="btn btn-secondary btn-sm flex-grow-1">
+                            <i class="fas fa-undo me-1"></i> Сброс
                         </a>
-                     </a>
-                    {% endif %}
-                 </a>
-                {% empty %}
-                <tr>
-                    <td colspan="{% if employee %}7{% else %}8{% endif %}" class="text-center">
-                        Нет списаний
-                     </a>
-                 </a>
-                {% endfor %}
-            </tbody>
-         </a>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
+
+    <!-- Десктопная версия — таблица -->
+    <div class="d-none d-md-block">
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Дата списания</th>
+                                <th>День/Месяц</th>
+                                {% if not employee %}
+                                <th>Сотрудник</th>
+                                {% endif %}
+                                <th>Тип</th>
+                                <th class="text-end">Сумма</th>
+                                <th>Описание</th>
+                                <th>Период</th>
+                                {% if user.employee.is_admin %}
+                                <th class="text-center">Действия</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for deduction in page_obj %}
+                            <tr>
+                                <td>{{ deduction.created_date|date:"d.m.Y" }}</td>
+                                <td>{{ deduction.created_date|date:"d.m" }}</td>
+                                {% if not employee %}
+                                <td>{{ deduction.employee.get_full_name }}</td>
+                                {% endif %}
+                                <td>{{ deduction.get_type_display }}</td>
+                                <td class="text-end text-danger fw-bold">-{{ deduction.amount|floatformat:0 }} ₽</td>
+                                <td>{{ deduction.description|default:"—"|truncatechars:50 }}</td>
+                                <td>{{ deduction.month|stringformat:"02d" }}.{{ deduction.year }}</td>
+                                {% if user.employee.is_admin %}
+                                <td class="text-center">
+                                    <a href="{% url 'deduction_delete' deduction.pk %}" 
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Удалить списание?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="{% if employee %}7{% else %}8{% endif %}" class="text-center py-4 text-muted">
+                                    <i class="fas fa-info-circle me-2"></i> Нет списаний
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Пагинация (десктоп) -->
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-center mt-4">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}{% if selected_month %}&month={{ selected_month }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i> Предыдущая
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}{% if selected_month %}&month={{ selected_month }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}{% if selected_month %}&month={{ selected_month }}{% endif %}">
+                            Следующая <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Мобильная версия — карточки -->
+    <div class="d-md-none">
+        <div class="row g-3">
+            {% for deduction in page_obj %}
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <span class="badge bg-secondary">{{ deduction.created_date|date:"d.m.Y" }}</span>
+                                <span class="badge ms-1 {% if deduction.type == 'advance' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ deduction.get_type_display }}
+                                </span>
+                            </div>
+                            <div class="text-danger fw-bold fs-5">
+                                -{{ deduction.amount|floatformat:0 }} ₽
+                            </div>
+                        </div>
+
+                        {% if not employee %}
+                        <div class="bg-light rounded-3 p-3 mb-2">
+                            <small class="text-muted">Сотрудник:</small>
+                            <div class="fw-bold">{{ deduction.employee.get_full_name }}</div>
+                        </div>
+                        {% endif %}
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="bg-light rounded-3 p-3 text-center">
+                                    <small class="text-muted d-block">Период</small>
+                                    <div class="fw-bold small">{{ deduction.month|stringformat:"02d" }}.{{ deduction.year }}</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="bg-light rounded-3 p-3 text-center">
+                                    <small class="text-muted d-block">Дата</small>
+                                    <div class="fw-bold small">{{ deduction.created_date|date:"d.m" }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if deduction.description %}
+                        <div class="mt-3 pt-2 border-top">
+                            <small class="text-muted">Описание:</small>
+                            <div class="small mt-1">{{ deduction.description|truncatechars:100 }}</div>
+                        </div>
+                        {% endif %}
+
+                        {% if user.employee.is_admin %}
+                        <div class="mt-3 pt-2 border-top text-end">
+                            <a href="{% url 'deduction_delete' deduction.pk %}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Удалить списание?')">
+                                <i class="fas fa-trash me-1"></i> Удалить
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Нет списаний</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация (мобильная) -->
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-center mt-4">
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}{% if selected_month %}&month={{ selected_month }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}{% if selected_month %}&month={{ selected_month }}{% endif %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+
 </div>
+
+<style>
+    @media (max-width: 768px) {
+        h2 { font-size: 1.35rem; }
+        
+        .card-body { padding: 1rem !important; }
+        
+        .form-label { font-size: 0.8rem; margin-bottom: 4px; }
+        
+        .form-select-sm, .form-control-sm {
+            font-size: 0.95rem;
+            min-height: 40px;
+        }
+        
+        .btn-sm { min-height: 40px; }
+        
+        .fs-5 { font-size: 1.15rem !important; }
+        
+        .badge { font-size: 0.75rem; }
+    }
+
+    @media (max-width: 480px) {
+        .fs-5 { font-size: 1.05rem !important; }
+    }
+
+    .card:active {
+        transform: scale(0.985);
+        transition: transform 0.1s ease;
+    }
+</style>
 {% endblock %}
