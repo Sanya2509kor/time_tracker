@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    restart: always
+    ports:
+      - "127.0.0.1:8008:8000"
+    volumes:
+      - ./static:/app/static
+      - ./media:/app/media
+    networks:
+      - santa_test_default
+
+networks:
+  santa_test_default:
+    external: true

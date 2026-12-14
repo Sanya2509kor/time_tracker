@@ -11,9 +11,11 @@ from .forms import DeductionForm
 
 @login_required
 @manager_or_admin_required
-def deduction_list(request):
+def deduction_list(request, employee_id=None):
     """Список списаний"""
     deductions = Deduction.objects.all().select_related('employee')
+    if employee_id:
+        deductions = deductions.filter(employee_id=employee_id)
     
     # Фильтрация
     employee_id = request.GET.get('employee')

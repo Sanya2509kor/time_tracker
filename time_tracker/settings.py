@@ -89,7 +89,7 @@ DATABASES = {
         'NAME': 'cn95494_trackerms',
         'USER': 'cn95494_trackerms',
         'PASSWORD': '89526136205Sa',
-        'HOST': '127.0.0.1',
+        'HOST': 'mysql-main',
         'PORT': 3306,
         'OPTIONS': {
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
@@ -133,3 +133,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'login'
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://tracker.test-site2027.ru',
+]
